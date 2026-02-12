@@ -5,6 +5,7 @@ using UnityEngine;
 public class TransformFollow : MonoBehaviour
 {
     public Transform subject;
+    public Vector3 offset;
     public bool following = true;
 
     // Start is called before the first frame update
@@ -20,7 +21,7 @@ public class TransformFollow : MonoBehaviour
         {
             if (subject != null)
             {
-                transform.position = subject.position;
+                transform.position = subject.position + offset;
                 transform.rotation = subject.rotation;
             }
         }
@@ -29,5 +30,18 @@ public class TransformFollow : MonoBehaviour
     public void Follow(bool mode)
     {
         following = mode;
+    }
+
+    public void FollowOffset(bool mode)
+    {
+        following = mode;
+
+        if(following)
+        {
+            if (subject != null)
+            {
+                offset =  transform.position - subject.position;
+            }
+        }
     }
 }
