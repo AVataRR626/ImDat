@@ -355,6 +355,7 @@ GameObject:
   - component: {fileID: 259781363}
   - component: {fileID: 259781362}
   - component: {fileID: 259781361}
+  - component: {fileID: 259781365}
   m_Layer: 0
   m_Name: Cube (17)
   m_TagString: Untagged
@@ -449,12 +450,25 @@ Transform:
   m_GameObject: {fileID: 259781360}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.681, y: -0.19500002, z: -1.457}
+  m_LocalPosition: {x: 1, y: 1, z: 1}
   m_LocalScale: {x: 0.1, y: 0.1, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &259781365
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 259781360}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a71b26217e6314d118cef90714391c60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SnapToGrid
+  gridSize: 0.5
 --- !u!1 &307800649
 GameObject:
   m_ObjectHideFlags: 0
@@ -1948,6 +1962,7 @@ GameObject:
   - component: {fileID: 1313516705}
   - component: {fileID: 1313516704}
   - component: {fileID: 1313516703}
+  - component: {fileID: 1313516707}
   m_Layer: 0
   m_Name: Cube (1)
   m_TagString: Untagged
@@ -2042,12 +2057,25 @@ Transform:
   m_GameObject: {fileID: 1313516702}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.353, y: 0, z: -0.211}
+  m_LocalPosition: {x: 0, y: 0, z: -0}
   m_LocalScale: {x: 0.1, y: 0.1, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1313516707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1313516702}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a71b26217e6314d118cef90714391c60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SnapToGrid
+  gridSize: 1
 --- !u!1 &1468798527
 GameObject:
   m_ObjectHideFlags: 0
@@ -2060,6 +2088,7 @@ GameObject:
   - component: {fileID: 1468798530}
   - component: {fileID: 1468798529}
   - component: {fileID: 1468798528}
+  - component: {fileID: 1468798532}
   m_Layer: 0
   m_Name: Cube (19)
   m_TagString: Untagged
@@ -2154,12 +2183,25 @@ Transform:
   m_GameObject: {fileID: 1468798527}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.681, y: 0.068999946, z: -1.075}
+  m_LocalPosition: {x: 3, y: 1, z: -1}
   m_LocalScale: {x: 0.1, y: 0.1, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1468798532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1468798527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a71b26217e6314d118cef90714391c60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SnapToGrid
+  gridSize: 1
 --- !u!1 &1567679643
 GameObject:
   m_ObjectHideFlags: 0
@@ -2620,6 +2662,7 @@ GameObject:
   - component: {fileID: 2030865248}
   - component: {fileID: 2030865247}
   - component: {fileID: 2030865246}
+  - component: {fileID: 2030865250}
   m_Layer: 0
   m_Name: Cube (21)
   m_TagString: Untagged
@@ -2714,12 +2757,25 @@ Transform:
   m_GameObject: {fileID: 2030865245}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.34600002, y: -0.072, z: -1.457}
+  m_LocalPosition: {x: 0, y: 0, z: -2}
   m_LocalScale: {x: 0.1, y: 0.1, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2030865250
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2030865245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a71b26217e6314d118cef90714391c60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SnapToGrid
+  gridSize: 1
 --- !u!1 &2057197095
 GameObject:
   m_ObjectHideFlags: 0
@@ -2859,6 +2915,7 @@ GameObject:
   - component: {fileID: 2109644943}
   - component: {fileID: 2109644942}
   - component: {fileID: 2109644941}
+  - component: {fileID: 2109644945}
   m_Layer: 0
   m_Name: Cube (12)
   m_TagString: Untagged
@@ -2953,12 +3010,25 @@ Transform:
   m_GameObject: {fileID: 2109644940}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.328, y: -0.47100002, z: -0.902}
+  m_LocalPosition: {x: 2, y: -1, z: 2}
   m_LocalScale: {x: 0.1, y: 0.1, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2109644945
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2109644940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a71b26217e6314d118cef90714391c60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SnapToGrid
+  gridSize: 1
 --- !u!1 &2134621592
 GameObject:
   m_ObjectHideFlags: 0
