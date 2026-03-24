@@ -47,8 +47,30 @@ public class TextRigManager : MonoBehaviour
         newClone.lineLinkerSource.linkPoint = lineLinkerSource.transform;
         newClone.follower.subject = transform;
         newClone.follower.FollowOffset(true);
+        newClone.children.Clear();
+
         children.Add(newClone);
         //newClone.transform.parent = transform;
+    }
+
+    public void HideLinks(bool isRoot)
+    {
+        foreach(TextRigManager child in children)
+        {
+            child.HideLinks(false);
+        }
+
+        gameObject.SetActive(isRoot);
+    }
+
+    public void ShowLinks(bool isRoot)
+    {
+        foreach (TextRigManager child in children)
+        {
+            child.HideLinks(true);
+        }
+
+        gameObject.SetActive(isRoot);
     }
 
     public void DeleteSelf()
