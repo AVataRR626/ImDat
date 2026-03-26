@@ -17,6 +17,7 @@ public class TextRigManager : MonoBehaviour
     public LineRendererLink lineLinkerSource;
     public TransformFollow follower;
     public List<TextRigManager> children;
+    public bool showingLinks = true;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -53,21 +54,36 @@ public class TextRigManager : MonoBehaviour
         //newClone.transform.parent = transform;
     }
 
-    public void HideLinks(bool isRoot)
+    public void HideLinks()
+    {
+        showingLinks = false;
+        HideLinksCascade(true);
+    }
+
+    public void ShowLinks()
+    {
+        showingLinks = true;
+        ShowLinksCascade(true);
+    }
+
+    public void HideLinksCascade(bool isRoot)
     {
         foreach(TextRigManager child in children)
         {
-            child.HideLinks(false);
+            child.HideLinksCascade(false);
         }
 
         gameObject.SetActive(isRoot);
     }
 
-    public void ShowLinks(bool isRoot)
+    public void ShowLinksCascade(bool isRoot)
     {
-        foreach (TextRigManager child in children)
+        if (showingLinks)
         {
-            child.HideLinks(true);
+            foreach (TextRigManager child in children)
+            {
+                child.ShowLinksCascade(true);
+            }
         }
 
         gameObject.SetActive(isRoot);
