@@ -5,7 +5,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 public class ColourChange : MonoBehaviour
 {
-    public Color grabbedColour = Color.red;
+    public Color selectedColour = Color.red;
 
     private Color originalColour;
     private Renderer myRenderer;
@@ -23,9 +23,9 @@ public class ColourChange : MonoBehaviour
         XRGrabInteractable grab = GetComponent<XRGrabInteractable>();
         if (grab != null)
         {
-            grab.selectEntered.AddListener(OnGrab);
-            grab.selectExited.AddListener(OnRelease);
-            Debug.Log("[ColourChange] Subscribed to XRGrabInteractable events.");
+            grab.selectEntered.AddListener(OnSelected);
+            grab.selectExited.AddListener(OnDeselected);
+            Debug.Log("[ColourChange] Subscribed to select events.");
         }
         else
         {
@@ -33,19 +33,18 @@ public class ColourChange : MonoBehaviour
         }
     }
 
-    void OnGrab(SelectEnterEventArgs args)
+    void OnSelected(SelectEnterEventArgs args)
     {
-        Debug.Log("[ColourChange] OnGrab fired.");
+        Debug.Log("[ColourChange] OnSelected fired.");
         if (myRenderer != null)
-            myRenderer.material.color = grabbedColour;
+            myRenderer.material.color = selectedColour;
     }
 
-    void OnRelease(SelectExitEventArgs args)
+    void OnDeselected(SelectExitEventArgs args)
     {
-        Debug.Log("[ColourChange] OnRelease fired — starting snap coroutine.");
-        // // Revert colour on release
-        // if (myRenderer != null)
-        //     myRenderer.material.color = originalColour;
+        Debug.Log("[ColourChange] OnDeselected fired — reverting colour.");
+        if (myRenderer != null)
+            myRenderer.material.color = originalColour;
 
         StartCoroutine(SnapNextFrame());
     }
