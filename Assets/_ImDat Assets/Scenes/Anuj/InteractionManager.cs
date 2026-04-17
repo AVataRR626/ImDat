@@ -19,6 +19,10 @@ public class InteractionManager : MonoBehaviour
     [Header("Snap-to-Grid Settings")]
     public float gridSize = 1f;
 
+    [Header("Grid Visualiser")]
+    [Tooltip("How many grid cells to draw in each direction while an object is held.")]
+    public int gridCellRadius = 4;
+
     [Header("Win Condition")]
     public Vector3 targetPosition = new Vector3(1f, 1f, 1f);
     public string nextSceneName = "DemoScene 2";
@@ -49,6 +53,12 @@ public class InteractionManager : MonoBehaviour
 
         interactable.selectEntered.AddListener(OnSelected);
         interactable.selectExited.AddListener(OnDeselected);
+
+        // Attach (or refresh) the grid visualiser
+        var vis = interactable.GetComponent<MovementGridVisualiser>()
+               ?? interactable.gameObject.AddComponent<MovementGridVisualiser>();
+        vis.gridSize    = gridSize;
+        vis.cellRadius  = gridCellRadius;
     }
 
     void OnSelected(SelectEnterEventArgs args)
@@ -110,7 +120,7 @@ public class InteractionManager : MonoBehaviour
 
         // Robust camera lookup — XR cameras are sometimes not tagged MainCamera
         Camera cam = Camera.main;
-        if (cam == null) cam = FindObjectOfType<Camera>();
+        if (cam == null) cam = FindFirstObjectByType<Camera>();
         if (cam == null)
         {
             Debug.LogWarning("[InteractionManager] No camera found — cannot show win UI.");
