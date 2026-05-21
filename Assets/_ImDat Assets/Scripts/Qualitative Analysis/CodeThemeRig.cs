@@ -14,7 +14,7 @@ public class CodeThemeRig : MonoBehaviour
     [Header("Link Settings")]
     public LineRendererLink lineLinkerSource;
     public TransformFollow follower;
-    public List<TextRigManager> children;
+    public List<TextRigManager> connections;
     public bool showingLinks = true;
 
     [Header("User Feedback Settings")]
@@ -54,5 +54,13 @@ public class CodeThemeRig : MonoBehaviour
     {
         Debug.Log("SetSelf2Focus: " + name);
         CodeThemeRigManager.Instance.ChangeFocus(this);
+    }
+
+    public void AddConnection(TextRigManager newConnection)
+    {
+        if (!connections.Contains(newConnection))
+        {
+            connections.Add(newConnection);
+        }
     }
 }
