@@ -12,9 +12,11 @@ public class CodeThemeRig : MonoBehaviour
     public string codeThemeText;
 
     [Header("Link Settings")]
-    public LineRendererLink lineLinkerSource;
-    public TransformFollow follower;
     public List<TextRigManager> connections;
+    public Transform connectionLinkRoot;
+    public List<XRLineLinker> xrLineLinkers;
+    public XRLineLinker lineLinkerPrefab;
+    public Transform xrLinkerSpawnPoint;
     public bool showingLinks = true;
 
     [Header("User Feedback Settings")]
@@ -60,7 +62,20 @@ public class CodeThemeRig : MonoBehaviour
     {
         if (!connections.Contains(newConnection))
         {
-            connections.Add(newConnection);
+            //connections.Add(newConnection);
+
+            //LineRendererLink newLink = Instantiate(connectionPrefab, connectionLinkRoot);
+            //newLink.linkPoint = newConnection.lineLinkerSource.transform;
+
+            //lineConnectors.Add(newLink);
+
+            XRLineLinker newXRLink = Instantiate(lineLinkerPrefab, xrLinkerSpawnPoint);
+
+            newXRLink.source = connectionLinkRoot;
+            newXRLink.destination = newConnection.lineLinkerSource.transform;
+            newXRLink.state = XRLineLinker.State.TwoLinks;
+
+            xrLineLinkers.Add(newXRLink);
         }
     }
 }
