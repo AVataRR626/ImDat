@@ -31,4 +31,16 @@ public class CodeThemeConnector : MonoBehaviour
         myRbody.linearVelocity = Vector3.zero;
         myRbody.angularVelocity = Vector3.zero;
     }
+
+    public void OnCollisionEnter(Collision collision)
+    {
+        Debug.Log("---- CodeThemeConnector: " + collision.collider.gameObject.name);
+
+        CodeThemeReceiver cr = collision.collider.gameObject.GetComponent<CodeThemeReceiver>();
+
+        if(cr != null)
+        {
+            myCode.AddConnection(cr.myTextRigManager);
+        }
+    }
 }

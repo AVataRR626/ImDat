@@ -675,6 +675,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2798513468598605976}
+  - component: {fileID: 5256844048605522791}
   - component: {fileID: 953617015684157256}
   - component: {fileID: 1969252428938713292}
   - component: {fileID: 6481466258010290753}
@@ -700,6 +701,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8348592635383362829}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5256844048605522791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1817144735673695589}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adf602c211022da408fb5bb1c7c86d55, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CodeThemeReceiver
+  myTextRigManager: {fileID: 8935078433975105187}
 --- !u!33 &953617015684157256
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -1543,7 +1557,7 @@ Rigidbody:
   m_UseGravity: 0
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 0
+  m_Constraints: 112
   m_CollisionDetection: 0
 --- !u!114 &9099908779534070504
 MonoBehaviour:
@@ -3581,6 +3595,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2822655789564402520}
+  - component: {fileID: 8726908156825785011}
   - component: {fileID: 8584425792010502750}
   - component: {fileID: 5342600097473568060}
   - component: {fileID: 2137538116346400846}
@@ -3606,6 +3621,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8348592635383362829}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8726908156825785011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7033309520229875989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adf602c211022da408fb5bb1c7c86d55, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CodeThemeReceiver
+  myTextRigManager: {fileID: 8935078433975105187}
 --- !u!33 &8584425792010502750
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -4539,6 +4567,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0

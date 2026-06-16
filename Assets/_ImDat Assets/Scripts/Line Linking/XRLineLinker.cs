@@ -13,6 +13,10 @@ public class XRLineLinker : MonoBehaviour
     public Transform source;
     public Transform destination;
 
+    [Header("Behaviour Adjustments")]
+    public bool resetOnStart = false;
+    public bool deleteOnDisconnect = false;
+
     [Header("Graphics Settings")]
     public Material connectedMaterial;
     public Material disconnectedMaterial;
@@ -25,7 +29,7 @@ public class XRLineLinker : MonoBehaviour
     
     void Start()
     {
-        Reset();
+        //Reset();
         SyncLineRenderer();
         myLine.transform.parent = null;
 
@@ -157,6 +161,15 @@ public class XRLineLinker : MonoBehaviour
             r.material = newMaterial;
     }
 
+    public void Disconnect()
+    {
+        state = State.NoLinks;
+        source = null;
+        destination = null;
+
+        if (deleteOnDisconnect)
+            Destroy(gameObject);
+    }
     public void Reset()
     {
         state = State.NoLinks;
