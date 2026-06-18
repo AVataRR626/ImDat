@@ -21,7 +21,7 @@ public class Vector3WorldBase : MonoBehaviour
 
     public void Start()
     {
-        myHandle.transform.parent = null;
+        //myHandle.transform.parent = null;
         if (value == null)
             value = GetComponent<Vector3Relay>();
     }
