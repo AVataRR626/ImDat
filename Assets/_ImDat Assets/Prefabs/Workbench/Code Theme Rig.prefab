@@ -13886,6 +13886,7 @@ GameObject:
   - component: {fileID: 2517319385398063246}
   - component: {fileID: 888799548976897756}
   - component: {fileID: 5330439113897640144}
+  - component: {fileID: 1988272092715355796}
   m_Layer: 0
   m_Name: Rig Handle Collider
   m_TagString: Untagged
@@ -13986,6 +13987,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1988272092715355796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4049718530391458397}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678b2be3a3d3c34eb3ce6d6d3603e22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutoReplicatorObjectRootPointer
+  objectRoot: {fileID: 2260213905280503227}
 --- !u!1 &4058585588724702065
 GameObject:
   m_ObjectHideFlags: 0
