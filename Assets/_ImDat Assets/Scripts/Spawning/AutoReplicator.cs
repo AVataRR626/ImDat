@@ -3,20 +3,34 @@ using UnityEngine.UIElements;
 
 public class AutoReplicator : MonoBehaviour
 {
-    [Header("Primary Settings")]
-    public GameObject templateObject;
+    [Header("Object Settings")]
     public GameObject currentObject;
-    public Transform spawnPoint;
+    public GameObject templateObject;
+    
+    [Header("Spawn Parameters")]
     public float respawnTime = 3;
+    public Transform spawnPoint;   
+    public Transform spawnParent;
 
     [Header("System Stuff - Usually Don't Touch")]
     public float clock = 0;
     public bool spawnFlag = true;
+    public Collider myCollider;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         spawnFlag = true;
+
+        if (myCollider == null)
+        {
+            myCollider = GetComponent<Collider>();
+        }
+
+        if (myCollider != null)
+        { 
+            myCollider.isTrigger = true;
+        }
     }
 
     // Update is called once per frame
@@ -42,6 +56,11 @@ public class AutoReplicator : MonoBehaviour
 
         spawnFlag = true;
         currentObject = Instantiate(templateObject, spawnPoint.position, spawnPoint.rotation);
+
+        if(spawnParent != null)
+        {
+            currentObject.transform.parent = spawnParent;
+        }
     }
 
     public void Spawn()

@@ -250,8 +250,8 @@ LineRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Positions:
-  - {x: -0.78400004, y: 1.322, z: 0.15899998}
-  - {x: -0.78400004, y: 1.447, z: 0.15899998}
+  - {x: -0.08821, y: 0.7859, z: 0.3051}
+  - {x: -0.08821, y: 0.9109, z: 0.3051}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 1
@@ -539,6 +539,7 @@ GameObject:
   - component: {fileID: 8653888589690732377}
   - component: {fileID: 3453810739282004830}
   - component: {fileID: 2047739585430206177}
+  - component: {fileID: 8220146151978510699}
   m_Layer: 0
   m_Name: VectorBase Handle
   m_TagString: Soft Mergable
@@ -856,6 +857,19 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   armed: 1
+--- !u!114 &8220146151978510699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7078402026529714743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678b2be3a3d3c34eb3ce6d6d3603e22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutoReplicatorObjectRootPointer
+  objectRoot: {fileID: 4776190769563723214}
 --- !u!1 &7823662669603096663
 GameObject:
   m_ObjectHideFlags: 0
@@ -1408,7 +1422,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1811122272821274886, guid: 76f3439a0ae796e4b81bee3f91f888ee, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.040000096
+      value: 0.04000002
       objectReference: {fileID: 0}
     - target: {fileID: 4616165200164398447, guid: 76f3439a0ae796e4b81bee3f91f888ee, type: 3}
       propertyPath: m_LocalScale.x
