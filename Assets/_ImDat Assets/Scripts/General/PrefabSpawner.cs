@@ -22,6 +22,7 @@ public class PrefabSpawner : MonoBehaviour
 
     public void SpawnObject(int i)
     {
+        Debug.Log($"[PrefabSpawner] SpawnObject called with index {i}");
         GameObject newSpawn = Instantiate(spawnObjects[i], spawnPoint.position, spawnPoint.rotation);
     }
 }

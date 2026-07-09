@@ -57,7 +57,7 @@ public class MovementGridVisualiser : MonoBehaviour
     }
 
     // ── grab / release ────────────────────────────────────────────────────────
-    void OnGrab(SelectEnterEventArgs _)   => BuildGrid();
+    void OnGrab(SelectEnterEventArgs _)   { if (enabled) BuildGrid(); }
     void OnRelease(SelectExitEventArgs _) => DestroyGrid();
 
     // ── grid construction ─────────────────────────────────────────────────────

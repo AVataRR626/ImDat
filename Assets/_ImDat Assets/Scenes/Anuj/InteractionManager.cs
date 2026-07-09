@@ -17,11 +17,21 @@ public class InteractionManager : MonoBehaviour
     public Color selectedColour = Color.red;
 
     [Header("Snap-to-Grid Settings")]
+    [SerializeField] private bool _snapEnabled = true;
+    public bool snapEnabled
+    {
+        get => _snapEnabled;
+        set { _snapEnabled = value; ApplySnapToggle(); }
+    }
     public float gridSize = 1f;
 
     [Header("Grid Visualiser")]
     [Tooltip("How many grid cells to draw in each direction while an object is held.")]
     public int gridCellRadius = 4;
+
+    [Header("Grid References")]
+    [Tooltip("Optional: assign the TableGridRenderer in the scene. When snap is toggled off, the table grid hides too.")]
+    public TableGridRenderer tableGrid;
 
     [Header("Win Condition")]
     public Vector3 targetPosition = new Vector3(1f, 1f, 1f);
@@ -33,6 +43,7 @@ public class InteractionManager : MonoBehaviour
     public GameObject winMessagePanel;
 
     private Dictionary<XRGrabInteractable, Color> originalColours = new();
+    private readonly List<MovementGridVisualiser>  _visualisers    = new();
     private GameObject _createdPanel;
 
     void Start()
@@ -41,8 +52,25 @@ public class InteractionManager : MonoBehaviour
         foreach (var interactable in allInteractables)
             RegisterInteractable(interactable);
 
+        ApplySnapToggle(); // seed initial state
         Debug.Log($"[InteractionManager] Registered {allInteractables.Length} interactable(s).");
     }
+
+    // Called by the property setter AND OnValidate so both runtime and
+    // Editor Inspector changes propagate to all visualiser components.
+    void ApplySnapToggle()
+    {
+        // Table permanent grid
+        if (tableGrid != null)
+            tableGrid.enabled = _snapEnabled;
+
+        // Per-object movement grid (shown while held)
+        foreach (var vis in _visualisers)
+            if (vis != null) vis.enabled = _snapEnabled;
+    }
+
+    // Fired by Unity whenever an Inspector field changes in the Editor.
+    void OnValidate() => ApplySnapToggle();
 
     /// <summary>Call this to register XRGrabInteractables spawned at runtime.</summary>
     public void RegisterInteractable(XRGrabInteractable interactable)
@@ -57,8 +85,10 @@ public class InteractionManager : MonoBehaviour
         // Attach (or refresh) the grid visualiser
         var vis = interactable.GetComponent<MovementGridVisualiser>()
                ?? interactable.gameObject.AddComponent<MovementGridVisualiser>();
-        vis.gridSize    = gridSize;
-        vis.cellRadius  = gridCellRadius;
+        vis.gridSize   = gridSize;
+        vis.cellRadius = gridCellRadius;
+        vis.enabled    = _snapEnabled;
+        if (!_visualisers.Contains(vis)) _visualisers.Add(vis);
     }
 
     void OnSelected(SelectEnterEventArgs args)
@@ -85,17 +115,17 @@ public class InteractionManager : MonoBehaviour
 
     IEnumerator SnapNextFrame(Transform t)
     {
-        yield return null; // wait one frame for physics to settle
+        yield return null;
 
-        if (gridSize == 0f) yield break;
+        if (!snapEnabled || gridSize == 0f) yield break;
 
-        Vector3 pos = t.position;
+        Vector3 pos = t.localPosition;
         pos.x = Mathf.Round(pos.x / gridSize) * gridSize;
         pos.y = Mathf.Round(pos.y / gridSize) * gridSize;
         pos.z = Mathf.Round(pos.z / gridSize) * gridSize;
 
-        if (t.position != pos) t.position = pos;
-        if (t.rotation != Quaternion.identity) t.rotation = Quaternion.identity;
+        if (t.localPosition != pos) t.localPosition = pos;
+        if (t.localRotation != Quaternion.identity) t.localRotation = Quaternion.identity;
 
         Debug.Log($"[InteractionManager] Snapped {t.name} to {pos}");
 
