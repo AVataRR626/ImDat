@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 5022259070990987359}
   - component: {fileID: 1552247328533075724}
   - component: {fileID: 7761160667680290510}
+  - component: {fileID: -8317152189706414133}
   m_Layer: 0
   m_Name: Line Linker
   m_TagString: Untagged
@@ -348,6 +349,19 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   armed: 1
+--- !u!114 &-8317152189706414133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 873236388586114209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5678b2be3a3d3c34eb3ce6d6d3603e22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutoReplicatorObjectRootPointer
+  objectRoot: {fileID: 873236388586114209}
 --- !u!1 &4525265780259007093
 GameObject:
   m_ObjectHideFlags: 0
