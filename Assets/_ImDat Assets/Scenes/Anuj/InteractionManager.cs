@@ -25,6 +25,14 @@ public class InteractionManager : MonoBehaviour
     }
     public float gridSize = 1f;
 
+    [Header("Vector Settings")]
+    [SerializeField] private bool _showVectorValues = true;
+    public bool showVectorValues
+    {
+        get => _showVectorValues;
+        set { _showVectorValues = value; ApplyVectorValuesToggle(); }
+    }
+
     [Header("Grid Visualiser")]
     [Tooltip("How many grid cells to draw in each direction while an object is held.")]
     public int gridCellRadius = 4;
@@ -53,6 +61,7 @@ public class InteractionManager : MonoBehaviour
             RegisterInteractable(interactable);
 
         ApplySnapToggle(); // seed initial state
+        ApplyVectorValuesToggle(); // seed initial vector display state
         Debug.Log($"[InteractionManager] Registered {allInteractables.Length} interactable(s).");
     }
 
@@ -70,7 +79,60 @@ public class InteractionManager : MonoBehaviour
     }
 
     // Fired by Unity whenever an Inspector field changes in the Editor.
-    void OnValidate() => ApplySnapToggle();
+    void OnValidate() 
+    { 
+        ApplySnapToggle(); 
+        ApplyVectorValuesToggle(); 
+    }
+
+    void ApplyVectorValuesToggle()
+    {
+        Vector3Relay[] relays = FindObjectsByType<Vector3Relay>(FindObjectsSortMode.None);
+        foreach (var relay in relays)
+        {
+            if (relay != null) relay.showValue = _showVectorValues;
+        }
+    }
+
+    /// <summary>
+    /// Called by a UI Toggle's OnValueChanged event to toggle snapping at runtime.
+    /// </summary>
+    public void SetSnapEnabled(bool value)
+    {
+        snapEnabled = value;
+    }
+
+    /// <summary>
+    /// Called by a UI Toggle's OnValueChanged event to show/hide vector values at runtime.
+    /// </summary>
+    public void SetShowVectorValues(bool value)
+    {
+        showVectorValues = value;
+    }
+
+    /// <summary>
+    /// Called by an XR Slider's OnValueChanged event to change the snap grid size at runtime.
+    /// </summary>
+    public void SetGridSize(float value)
+    {
+        gridSize = Mathf.Max(0.01f, value); // guard against 0 which would break snap maths
+
+        // Propagate the new grid size to all registered visualisers
+        foreach (var vis in _visualisers)
+            if (vis != null) vis.gridSize = gridSize;
+
+        Debug.Log($"[InteractionManager] Grid size set to {gridSize}");
+    }
+
+    /// <summary>
+    /// Reloads the current scene, resetting everything back to its original saved state.
+    /// Wire this to the reset button's click/poke event.
+    /// </summary>
+    public void ResetScene()
+    {
+        Debug.Log("[InteractionManager] Resetting scene...");
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
 
     /// <summary>Call this to register XRGrabInteractables spawned at runtime.</summary>
     public void RegisterInteractable(XRGrabInteractable interactable)

@@ -8,6 +8,7 @@ public class Vector3Relay : MonoBehaviour
     public Vector3 value;
     public TextMeshProUGUI display;
     public float displayScale = 1;
+    public bool showValue = true;
 
     [Header("System Stuff - Usually Don't Touch")]
     Vector3 displayValue;
@@ -16,8 +17,16 @@ public class Vector3Relay : MonoBehaviour
     {
         if(display != null)
         {
-            displayValue = value * displayScale;
-            display.text = displayValue.ToString();
+            if (showValue)
+            {
+                if (!display.gameObject.activeSelf) display.gameObject.SetActive(true);
+                displayValue = value * displayScale;
+                display.text = displayValue.ToString();
+            }
+            else
+            {
+                if (display.gameObject.activeSelf) display.gameObject.SetActive(false);
+            }
         }
     }
 
