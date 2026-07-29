@@ -247,6 +247,8 @@ GameObject:
   - component: {fileID: 7041976411209133291}
   - component: {fileID: 4248853433314934345}
   - component: {fileID: 49351451672710547}
+  - component: {fileID: 1629535102496334812}
+  - component: {fileID: 6815250708106223977}
   m_Layer: 0
   m_Name: HammerHead
   m_TagString: Untagged
@@ -381,7 +383,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5520079344325137868}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d64e149cb0f60bd4e9bf0a5cb97a2e0b, type: 3}
   m_Name: 
@@ -396,20 +398,35 @@ MonoBehaviour:
       m_Calls: []
   onMasterHit:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: 
-        m_MethodName: 
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: 
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
   armed: 1
+--- !u!114 &1629535102496334812
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5520079344325137868}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 678b6e3db66ac41ec839b0054722aba8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CloneOnCollide
+  armed: 1
+  excludeTags: []
+--- !u!114 &6815250708106223977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5520079344325137868}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1215a1e04040f4cefaa9aac8b3b125b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HammerSpawnClone
+  excludeTags: []
 --- !u!1 &5931801619126308624
 GameObject:
   m_ObjectHideFlags: 0
