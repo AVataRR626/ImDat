@@ -4,14 +4,18 @@ using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 /// <summary>
-/// Auto-attached by InteractionManager to every XRGrabInteractable.
+/// Auto-attached by SnapGridManager to every XRGrabInteractable.
 ///
-/// V2 behaviour (active):
+/// V3 behaviour (active):
+///   - Same as V2, but when the object moves beyond the marker radius,
+///     the grid root jumps to recenter on the new snap position.
+///   - The grid "pages" through space as the user drags further out.
+///
+/// V2 behaviour (archived below in #if false):
 ///   - On grab the grid anchors at the object's grab origin and STAYS THERE.
 ///   - Wireframe cubes sit at every nearby snap position (fixed in world space).
-///   - Each frame, the cube nearest to the object's current position lights up
-///     yellow; all others remain dim grey.
-///   - On release the object snaps to whichever cube was highlighted.
+///   - The cube nearest to the object lights up yellow; all others dim grey.
+///   - Grid never moves — highlight tracks the object.
 ///
 /// V1 behaviour (archived below in #if false):
 ///   - Grid root slid to the nearest snap point every frame.
@@ -44,6 +48,7 @@ public class MovementGridVisualiser : MonoBehaviour
     public float hapticAmplitude    = 0.25f;
     [Tooltip("Duration of each haptic burst in seconds.")]
     public float hapticDuration     = 0.08f;
+
 
     // ── private state ─────────────────────────────────────────────────────────
     private XRGrabInteractable _interactable;
@@ -81,7 +86,8 @@ public class MovementGridVisualiser : MonoBehaviour
     {
         if (_gridRoot == null) return;
 
-        // V2: grid root stays fixed — find which cell the object is currently nearest to.
+        // V3: grid root stays fixed UNTIL the object leaves the marker radius,
+        // then the grid recenters on the new snap position.
         Vector3 localPos = _gridRoot.transform.InverseTransformPoint(transform.position);
 
         int xi = Mathf.RoundToInt(localPos.x / gridSize);
@@ -89,6 +95,20 @@ public class MovementGridVisualiser : MonoBehaviour
         int zi = Mathf.RoundToInt(localPos.z / gridSize);
 
         int mr = Mathf.Max(0, markerRadius);
+
+        // If the object has moved beyond the snap cubes, recenter the grid
+        if (Mathf.Abs(xi) > mr || Mathf.Abs(yi) > mr || Mathf.Abs(zi) > mr)
+        {
+            _gridRoot.transform.position = Snap(transform.position);
+            _activeCell = (int.MaxValue, int.MaxValue, int.MaxValue);
+
+            // Recalculate relative to the new grid root
+            localPos = _gridRoot.transform.InverseTransformPoint(transform.position);
+            xi = Mathf.RoundToInt(localPos.x / gridSize);
+            yi = Mathf.RoundToInt(localPos.y / gridSize);
+            zi = Mathf.RoundToInt(localPos.z / gridSize);
+        }
+
         xi = Mathf.Clamp(xi, -mr, mr);
         yi = Mathf.Clamp(yi, -mr, mr);
         zi = Mathf.Clamp(zi, -mr, mr);
@@ -112,6 +132,8 @@ public class MovementGridVisualiser : MonoBehaviour
             }
         }
     }
+
+
 
     System.Collections.IEnumerator HoldFeedbackLoop(SelectEnterEventArgs grabArgs)
     {
@@ -363,6 +385,18 @@ public class MovementGridVisualiser : MonoBehaviour
     static Color Fade(Color c, float alpha) => new Color(c.r, c.g, c.b, alpha);
 }
 
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// V2 — ARCHIVED (grid root was completely fixed at grab origin, never moved)
+// ═══════════════════════════════════════════════════════════════════════════════
+// V3 improves on this by recentering the grid when the object leaves the
+// marker radius, so the user always sees valid snap positions around them.
+//
+// V2 Update was identical to V3 but without the recenter check:
+//   int mr = Mathf.Max(0, markerRadius);
+//   xi = Mathf.Clamp(xi, -mr, mr);  // ← just clamped, never recentered
+//   yi = Mathf.Clamp(yi, -mr, mr);
+//   zi = Mathf.Clamp(zi, -mr, mr);
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // V1 — ARCHIVED (grid root followed the nearest snap point each frame)

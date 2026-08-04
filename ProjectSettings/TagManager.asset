@@ -5,6 +5,7 @@ TagManager:
   serializedVersion: 3
   tags:
   - Soft Mergable
+  - Tool
   layers:
   - Default
   - TransparentFX

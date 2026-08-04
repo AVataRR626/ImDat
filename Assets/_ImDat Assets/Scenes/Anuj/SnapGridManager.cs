@@ -32,6 +32,7 @@ public class SnapGridManager : MonoBehaviour
     [Tooltip("Optional: assign the TableGridRenderer. Hidden when snap is off.")]
     public TableGridRenderer tableGrid;
 
+
     // ── private state ─────────────────────────────────────────────────────────
     private readonly List<MovementGridVisualiser> _visualisers = new();
     private LevelManager _levelManager;
