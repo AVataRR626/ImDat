@@ -13,27 +13,46 @@ public class HammerSpawnClone : MonoBehaviour
         if (_cooldown > 0f) _cooldown -= Time.deltaTime;
     }
 
+    void OnCollisionEnter(Collision collision)
+    {
+        HandleHit(collision.gameObject);
+    }
+
     void OnTriggerEnter(Collider other)
     {
+        HandleHit(other.gameObject);
+    }
+
+    void HandleHit(GameObject hitObject)
+    {
         if (_cooldown > 0f) return;
-        if (excludeTags.Contains(other.tag)) return;
+        if (excludeTags.Contains(hitObject.tag)) return;
 
-
-        Vector3WorldOp op = other.GetComponentInParent<Vector3WorldOp>();
+        // --- Op cloning ---
+        Vector3WorldOp op = hitObject.GetComponentInParent<Vector3WorldOp>();
         if (op != null)
         {
+            op.CloneAllow();
             op.SpawnClone();
             _cooldown = CooldownDuration;
-            Debug.Log($"[HammerSpawnClone] SpawnClone() called on Op: '{op.name}'");
+            Debug.Log($"[HammerSpawnClone] SpawnClone() on Op: '{op.name}', operands={op.operands.Count}");
             return;
         }
 
-        Vector3WorldBase wb = other.GetComponentInParent<Vector3WorldBase>();
+        // --- Base vector cloning ---
+        // The handle is unparented at runtime, so GetComponentInParent won't work from the handle.
+        // Instead we check the hit object directly and its children.
+        Vector3WorldBase wb = hitObject.GetComponent<Vector3WorldBase>();
+        if (wb == null)
+            wb = hitObject.GetComponentInChildren<Vector3WorldBase>();
+        if (wb == null)
+            wb = hitObject.GetComponentInParent<Vector3WorldBase>();
+
         if (wb != null && wb.myOperation == null)
         {
             wb.SpawnClone();
             _cooldown = CooldownDuration;
-            Debug.Log($"[HammerSpawnClone] SpawnClone() called on Base: '{wb.name}'");
+            Debug.Log($"[HammerSpawnClone] SpawnClone() on Base: '{wb.name}'");
         }
     }
 }

@@ -13,12 +13,12 @@ public class SwapOperandHammer : MonoBehaviour
         if (_cooldown > 0f) _cooldown -= Time.deltaTime;
     }
 
-    void OnTriggerEnter(Collider other)
+    void OnCollisionEnter(Collision collision)
     {
         if (_cooldown > 0f) return;
-        if (excludeTags.Contains(other.tag)) return;
+        if (excludeTags.Contains(collision.gameObject.tag)) return;
 
-        Vector3WorldOp op = other.GetComponentInParent<Vector3WorldOp>();
+        Vector3WorldOp op = collision.gameObject.GetComponentInParent<Vector3WorldOp>();
         if (op != null)
         {
             op.SwapOperands();

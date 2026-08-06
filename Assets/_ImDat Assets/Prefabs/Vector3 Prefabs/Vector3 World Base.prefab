@@ -250,8 +250,8 @@ LineRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Positions:
-  - {x: -0.08821, y: 0.7859, z: 0.3051}
-  - {x: -0.08821, y: 0.9109, z: 0.3051}
+  - {x: -0.057401374, y: 0.8392, z: 0.4112}
+  - {x: -0.057401374, y: 0.9642, z: 0.4112}
   m_Parameters:
     serializedVersion: 3
     widthMultiplier: 1
@@ -458,6 +458,7 @@ MonoBehaviour:
   value: {x: 0, y: 0, z: 0}
   display: {fileID: 5437311829725526952}
   displayScale: 1
+  showValue: 1
 --- !u!114 &3029797121737778935
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -477,7 +478,7 @@ MonoBehaviour:
   myRenderer: {fileID: 4108266091381872170}
   clonePrefab: {fileID: 2038624263290674108, guid: 4682da732f0c31c4085eed488c528169, type: 3}
   clonePoint: {fileID: 5964200395532870819}
-  cloneAllow: 0
+  cloneAllow: 1
   spawnClock: 0
   myOperation: {fileID: 0}
 --- !u!114 &8960628559031747728
@@ -1422,7 +1423,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1811122272821274886, guid: 76f3439a0ae796e4b81bee3f91f888ee, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.04000002
+      value: 0.040000096
       objectReference: {fileID: 0}
     - target: {fileID: 4616165200164398447, guid: 76f3439a0ae796e4b81bee3f91f888ee, type: 3}
       propertyPath: m_LocalScale.x
