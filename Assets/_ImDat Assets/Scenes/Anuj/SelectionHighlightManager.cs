@@ -33,7 +33,10 @@ public class SelectionHighlightManager : MonoBehaviour
         // which would cause an invisible colour change.
         MeshRenderer rend = interactable.GetComponentInChildren<MeshRenderer>();
         if (rend != null)
-            _data[interactable] = (rend, rend.material.color);
+        {
+            Color original = GetMaterialColour(rend.material);
+            _data[interactable] = (rend, original);
+        }
 
         interactable.selectEntered.AddListener(OnSelected);
         interactable.selectExited.AddListener(OnDeselected);
@@ -44,7 +47,7 @@ public class SelectionHighlightManager : MonoBehaviour
         if (args.interactableObject is XRGrabInteractable interactable &&
             _data.TryGetValue(interactable, out var entry))
         {
-            entry.rend.material.color = selectedColour;
+            SetMaterialColour(entry.rend.material, selectedColour);
             Debug.Log($"[SelectionHighlightManager] Highlighted '{interactable.name}'");
         }
         else if (args.interactableObject is XRGrabInteractable gi)
@@ -58,7 +61,20 @@ public class SelectionHighlightManager : MonoBehaviour
         if (args.interactableObject is XRGrabInteractable interactable &&
             _data.TryGetValue(interactable, out var entry))
         {
-            entry.rend.material.color = entry.original;
+            SetMaterialColour(entry.rend.material, entry.original);
         }
+    }
+
+    Color GetMaterialColour(Material mat)
+    {
+        if (mat.HasProperty("_BaseColor")) return mat.GetColor("_BaseColor");
+        if (mat.HasProperty("_Color"))     return mat.GetColor("_Color");
+        return Color.white;
+    }
+
+    void SetMaterialColour(Material mat, Color colour)
+    {
+        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", colour);
+        else if (mat.HasProperty("_Color")) mat.SetColor("_Color", colour);
     }
 }
