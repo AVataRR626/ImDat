@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_ImDat Assets/Scenes/Anuj/Hand Testing Scene 1.unity
+    guid: a2ccbbeb12ad5497797e5f2822b37c50
+  - enabled: 0
     path: Assets/_ImDat Assets/Scenes/Matt/Qual Workbench.unity
     guid: 61b292e6abc54a242ba6a00a1f127571
   - enabled: 1
