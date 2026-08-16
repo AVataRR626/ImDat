@@ -24,33 +24,22 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 [RequireComponent(typeof(XRGrabInteractable))]
 public class MovementGridVisualiser : MonoBehaviour
 {
-    // ── Inspector ─────────────────────────────────────────────────────────────
-    [Header("Grid Settings")]
     public float gridSize   = 1f;
     public int   cellRadius = 4;   // cells in each direction for the reference grid lines
-
-    [Header("Snap Marker Settings")]
-    [Tooltip("How many grid cells in each direction to place snap-target cubes. " +
-             "1 = 3×3×3 (27 cubes). Keep ≤ cellRadius.")]
     public int markerRadius = 1;
 
-    [Header("Colours")]
     public Color xColour        = new Color(1f,    0.25f, 0.25f, 0.55f);  // red
     public Color yColour        = new Color(0.25f, 1f,    0.25f, 0.55f);  // green
     public Color zColour        = new Color(0.25f, 0.60f, 1f,    0.55f);  // blue
     public Color snapCubeColour = new Color(1f,    1f,    0.20f, 1f);      // bright yellow — active
     public Color dimCubeColour  = new Color(0.55f, 0.55f, 0.55f, 0.35f);  // grey — inactive
 
-    [Header("Hold Feedback (only while snap is enabled)")]
-    [Tooltip("Sine-wave pulse speed for the active snap cube. 0 = no pulse.")]
     public float holdShakeSpeed     = 4f;
-    [Tooltip("Haptic amplitude 0-1 while holding. 0 = no haptics.")]
     public float hapticAmplitude    = 0.25f;
-    [Tooltip("Duration of each haptic burst in seconds.")]
     public float hapticDuration     = 0.08f;
 
 
-    // ── private state ─────────────────────────────────────────────────────────
+    // private state
     private XRGrabInteractable _interactable;
     private GameObject         _gridRoot;
     private readonly List<LineRenderer> _lines = new();
@@ -64,7 +53,6 @@ public class MovementGridVisualiser : MonoBehaviour
     private const float ActiveWidth = 0.008f;
     private const float DimWidth    = 0.003f;
 
-    // ── lifecycle ─────────────────────────────────────────────────────────────
     void Awake()
     {
         _interactable = GetComponent<XRGrabInteractable>();
@@ -147,7 +135,6 @@ public class MovementGridVisualiser : MonoBehaviour
             yield return null;   // one frame at a time (runs in Update order)
             if (_gridRoot == null) break;
 
-            // ── 1. Pulse the active snap cube ─────────────────────────────────
             if (_cubeLines.Count > 0 && _cubeLines.TryGetValue(_activeCell, out var activeLRs))
             {
                 // pulse 0→1→0 using sine, then remap to [baseWidth, peakWidth]
@@ -164,14 +151,12 @@ public class MovementGridVisualiser : MonoBehaviour
                 }
             }
 
-            // ── 2. Continuous haptic bursts ───────────────────────────────────
             if (controller != null && hapticAmplitude > 0f)
             {
                 controller.SendHapticImpulse(hapticAmplitude, hapticDuration);
             }
         }
 
-        // Reset active cube width on exit (in case it's still in the scene)
         if (_cubeLines.TryGetValue(_activeCell, out var lrs))
         {
             foreach (var lr in lrs)
@@ -184,7 +169,6 @@ public class MovementGridVisualiser : MonoBehaviour
         }
     }
 
-    // ── grab / release ────────────────────────────────────────────────────────
     void OnGrab(SelectEnterEventArgs args)
     {
         if (!enabled) return;
@@ -194,7 +178,7 @@ public class MovementGridVisualiser : MonoBehaviour
     void OnRelease(SelectExitEventArgs _) => DestroyGrid();
 
 
-    // ── grid construction ─────────────────────────────────────────────────────
+    // grid construction 
     void BuildGrid()
     {
         if (_gridRoot != null) return;
@@ -211,7 +195,6 @@ public class MovementGridVisualiser : MonoBehaviour
 
         float ext = cellRadius * gridSize;
 
-        // ── XZ plane (horizontal) ────────────────────────────────────────────
         for (int i = -cellRadius; i <= cellRadius; i++)
         {
             float z    = i * gridSize;
@@ -227,7 +210,6 @@ public class MovementGridVisualiser : MonoBehaviour
                     Fade(zColour, axis ? 0.9f : 0.45f), axis ? 0.007f : 0.003f);
         }
 
-        // ── XY plane (vertical front) ────────────────────────────────────────
         for (int i = -cellRadius; i <= cellRadius; i++)
         {
             float y    = i * gridSize;
@@ -243,7 +225,6 @@ public class MovementGridVisualiser : MonoBehaviour
                     Fade(yColour, axis ? 0.9f : 0.28f), axis ? 0.007f : 0.002f);
         }
 
-        // ── YZ plane (vertical side) ─────────────────────────────────────────
         for (int i = -cellRadius; i <= cellRadius; i++)
         {
             float y    = i * gridSize;
@@ -259,7 +240,6 @@ public class MovementGridVisualiser : MonoBehaviour
                     Fade(yColour, axis ? 0.9f : 0.28f), axis ? 0.007f : 0.002f);
         }
 
-        // ── Snap-target cubes (fixed, colour updated in Update) ───────────────
         BuildSnapCubes();
     }
 
@@ -298,8 +278,6 @@ public class MovementGridVisualiser : MonoBehaviour
             _cubeLines[key] = cubeLRs;
         }
     }
-
-    // ── helpers ───────────────────────────────────────────────────────────────
 
     /// <summary>Adds a cube edge line (always starts dim; Update recolours it).</summary>
     LineRenderer AddCubeLine(Vector3 start, Vector3 end)

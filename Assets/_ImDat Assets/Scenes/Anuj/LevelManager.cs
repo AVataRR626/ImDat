@@ -3,13 +3,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// Handles win detection, win UI display, and next-scene loading.
-/// Also provides ResetScene() for a reset button.
-///
-/// Call CheckWin(transform) from SnapGridManager (or anywhere) after an
-/// object is placed.  Returns true if the win condition was met.
-/// </summary>
 public class LevelManager : MonoBehaviour
 {
     [Header("Win Condition")]
