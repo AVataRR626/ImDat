@@ -15,7 +15,6 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 /// </summary>
 public class SnapGridManager : MonoBehaviour
 {
-    [Header("Snap Settings")]
     [SerializeField] private bool _snapEnabled = true;
     public bool snapEnabled
     {
@@ -23,21 +22,12 @@ public class SnapGridManager : MonoBehaviour
         set { _snapEnabled = value; ApplySnapToggle(); }
     }
     public float gridSize = 1f;
-
-    [Header("Grid Visualiser")]
-    [Tooltip("How many grid cells to draw in each direction while an object is held.")]
     public int gridCellRadius = 4;
-
-    [Header("References")]
-    [Tooltip("Optional: assign the TableGridRenderer. Hidden when snap is off.")]
     public TableGridRenderer tableGrid;
 
-
-    // ── private state ─────────────────────────────────────────────────────────
     private readonly List<MovementGridVisualiser> _visualisers = new();
     private LevelManager _levelManager;
 
-    // ── lifecycle ─────────────────────────────────────────────────────────────
     void Start()
     {
         _levelManager = FindFirstObjectByType<LevelManager>();
@@ -51,8 +41,6 @@ public class SnapGridManager : MonoBehaviour
     }
 
     void OnValidate() => ApplySnapToggle();
-
-    // ── public API ────────────────────────────────────────────────────────────
 
     /// <summary>Wire to a UI Toggle's OnValueChanged event.</summary>
     public void SetSnapEnabled(bool value) => snapEnabled = value;
@@ -79,8 +67,6 @@ public class SnapGridManager : MonoBehaviour
         if (!_visualisers.Contains(vis)) _visualisers.Add(vis);
     }
 
-    // ── internal ──────────────────────────────────────────────────────────────
-
     void ApplySnapToggle()
     {
         if (tableGrid != null) tableGrid.enabled = _snapEnabled;
@@ -96,7 +82,7 @@ public class SnapGridManager : MonoBehaviour
 
     IEnumerator SnapOnRelease(Transform t)
     {
-        yield return null;   // one frame — let XR fully release the object
+        yield return null;   // release object
 
         if (!_snapEnabled || gridSize == 0f) yield break;
 
@@ -111,7 +97,6 @@ public class SnapGridManager : MonoBehaviour
 
         Debug.Log($"[SnapGridManager] Snapped '{t.name}' → {snapPos}");
 
-        // Notify LevelManager so it can check win condition
         _levelManager?.CheckWin(t);
     }
 }
