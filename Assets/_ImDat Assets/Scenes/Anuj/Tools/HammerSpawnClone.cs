@@ -3,7 +3,6 @@ using UnityEngine;
 
 public class HammerSpawnClone : MonoBehaviour
 {
-    [Tooltip("Tags on colliders that should be ignored.")]
     public List<string> excludeTags = new();
     private float _cooldown = 0f;
     private const float CooldownDuration = 0.5f;
@@ -28,7 +27,6 @@ public class HammerSpawnClone : MonoBehaviour
         if (_cooldown > 0f) return;
         if (excludeTags.Contains(hitObject.tag)) return;
 
-        // --- Op cloning ---
         Vector3WorldOp op = hitObject.GetComponentInParent<Vector3WorldOp>();
         if (op != null)
         {
@@ -39,7 +37,6 @@ public class HammerSpawnClone : MonoBehaviour
             return;
         }
 
-        // --- Base vector cloning ---
         // The handle is unparented at runtime, so GetComponentInParent won't work from the handle.
         // Instead we check the hit object directly and its children.
         Vector3WorldBase wb = hitObject.GetComponent<Vector3WorldBase>();

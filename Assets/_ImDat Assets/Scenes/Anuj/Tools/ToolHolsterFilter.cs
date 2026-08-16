@@ -11,12 +11,9 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 /// </summary>
 public class ToolHolsterFilter : MonoBehaviour, IXRHoverFilter, IXRSelectFilter
 {
-    [Tooltip("Only GameObjects with this tag can enter the holster.")]
     public string acceptTag = "Tool";
 
     public bool canProcess => isActiveAndEnabled;
-
-    // IXRHoverFilter
     public bool Process(IXRHoverInteractor interactor, IXRHoverInteractable interactable)
     {
         if (interactable == null) return false;
@@ -24,7 +21,6 @@ public class ToolHolsterFilter : MonoBehaviour, IXRHoverFilter, IXRSelectFilter
         return mono != null && mono.CompareTag(acceptTag);
     }
 
-    // IXRSelectFilter
     public bool Process(IXRSelectInteractor interactor, IXRSelectInteractable interactable)
     {
         if (interactable == null) return false;

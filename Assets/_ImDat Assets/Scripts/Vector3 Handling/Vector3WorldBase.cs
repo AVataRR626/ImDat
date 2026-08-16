@@ -21,7 +21,11 @@ public class Vector3WorldBase : MonoBehaviour
 
     public void Start()
     {
-        myHandle.transform.parent = null;
+        // OLD: myHandle.transform.parent = null;
+        // NEW: Parent the handle to the same parent as this object (e.g. Table) so they move together
+        if (myHandle != null)
+            myHandle.transform.parent = transform.parent;
+
         if (value == null)
             value = GetComponent<Vector3Relay>();
     }

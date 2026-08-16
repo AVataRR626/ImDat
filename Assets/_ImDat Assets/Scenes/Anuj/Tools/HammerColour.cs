@@ -4,14 +4,8 @@ using UnityEngine.Events;
 
 public class HammerColour : MonoBehaviour
 {
-    [Tooltip("Tags on colliders that should be ignored.")]
     public List<string> excludeTags = new();
-
-    [Tooltip("Emission intensity multiplier.")]
     public float emissionIntensity = 1f;
-
-    [Header("Events")]
-    [Tooltip("Fired when a Vector3WorldBase is painted. Passes the painted Vector3WorldBase.")]
     public UnityEvent<Vector3WorldBase> onColourChanged;
 
     private float _cooldown = 0f;
@@ -92,7 +86,7 @@ public class HammerColour : MonoBehaviour
 
         // Advance to next colour in cycle
         int index = _colourIndex.ContainsKey(wb) ? _colourIndex[wb] : -1;
-        index = (index + 1) % (_colours.Length + 1); // +1 for "no colour" (restore original)
+        index = (index + 1) % (_colours.Length + 1); 
         _colourIndex[wb] = index;
 
         Color paintColour;

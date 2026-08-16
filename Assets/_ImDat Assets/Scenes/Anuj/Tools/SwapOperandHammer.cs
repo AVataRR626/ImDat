@@ -3,7 +3,6 @@ using UnityEngine;
 
 public class SwapOperandHammer : MonoBehaviour
 {
-    [Tooltip("Tags on colliders that should be ignored.")]
     public List<string> excludeTags = new();
     private float _cooldown = 0f;
     private const float CooldownDuration = 0.5f;
