@@ -39,9 +39,25 @@ public class VectorContextDisplay : MonoBehaviour
     [Tooltip("Flips the billboard 180 degrees if facing the opposite direction.")]
     public bool flip180 = false;
 
+    [Header("Global Settings (Affects All Context UIs)")]
+    [Tooltip("Master switch: If false, no context UIs will appear.")]
+    public static bool GlobalContextEnabled = true;
+
+    [Tooltip("If true, UI stays open when ray leaves. Hovering again toggles it off. If false, standard hover in/out.")]
+    public static bool GlobalPinMode = false;
+
+    [Header("Inspector Control (Syncs with Global Settings)")]
+    [SerializeField]
+    private bool contextEnabled = true;
+    [SerializeField]
+    private bool pinMode = false;
+
     private Vector3WorldBase _vectorBase;
     private Vector3WorldOp _vectorOp;
     private Camera _mainCamera;
+    private bool _isPinnedOpen = false;
+
+    private static readonly System.Collections.Generic.List<VectorContextDisplay> _activeDisplays = new();
 
     private void Awake()
     {
@@ -55,12 +71,19 @@ public class VectorContextDisplay : MonoBehaviour
         UpdateContextUI();
     }
 
-    // Called automatically whenever the Context Canvas GameObject is activated (e.g. by Hover Entered event)
     private void OnEnable()
     {
+        if (!_activeDisplays.Contains(this))
+            _activeDisplays.Add(this);
+
         FindReferences();
         UpdateBillboardRotation();
         UpdateContextUI();
+    }
+
+    private void OnDisable()
+    {
+        _activeDisplays.Remove(this);
     }
 
     private void LateUpdate()
@@ -105,9 +128,122 @@ public class VectorContextDisplay : MonoBehaviour
 
     private void OnValidate()
     {
+        // Keep Inspector fields synced with static properties
+        GlobalContextEnabled = contextEnabled;
+        GlobalPinMode = pinMode;
+
         FindReferences();
         UpdateBillboardRotation();
     }
+
+    #region Public XR Interaction Methods
+
+    /// <summary>
+    /// Connect to XRGrabInteractable's "First Hover Entered" or "Hover Entered" event.
+    /// Handles showing the UI or toggling pinned state depending on Global settings.
+    /// </summary>
+    public void OnHoverEntered()
+    {
+        if (!GlobalContextEnabled)
+        {
+            Hide();
+            return;
+        }
+
+        if (GlobalPinMode)
+        {
+            // Toggle pinned state: hover once to pin open, hover again to dismiss
+            if (_isPinnedOpen)
+            {
+                _isPinnedOpen = false;
+                Hide();
+            }
+            else
+            {
+                _isPinnedOpen = true;
+                Show();
+            }
+        }
+        else
+        {
+            _isPinnedOpen = false;
+            Show();
+        }
+    }
+
+    /// <summary>
+    /// Connect to XRGrabInteractable's "Last Hover Exited" or "Hover Exited" event.
+    /// Only closes the UI if Pin Mode is OFF.
+    /// </summary>
+    public void OnHoverExited()
+    {
+        // In Pin Mode, hovering off does NOT close the UI!
+        if (GlobalPinMode)
+            return;
+
+        _isPinnedOpen = false;
+        Hide();
+    }
+
+    /// <summary>
+    /// Explicitly reveals the UI canvas and refreshes its capability values.
+    /// </summary>
+    public void Show()
+    {
+        if (!GlobalContextEnabled) return;
+        gameObject.SetActive(true);
+        UpdateBillboardRotation();
+        UpdateContextUI();
+    }
+
+    /// <summary>
+    /// Explicitly hides the UI canvas.
+    /// </summary>
+    public void Hide()
+    {
+        _isPinnedOpen = false;
+        gameObject.SetActive(false);
+    }
+
+    #endregion
+
+    #region Global Settings API
+
+    /// <summary>
+    /// Global master toggle for Context UI across all blocks.
+    /// </summary>
+    public static void SetGlobalEnabled(bool enabled)
+    {
+        GlobalContextEnabled = enabled;
+        if (!enabled)
+        {
+            HideAll();
+        }
+    }
+
+    /// <summary>
+    /// Global toggle between standard hover mode (false) and sticky pin mode (true).
+    /// </summary>
+    public static void SetGlobalPinMode(bool enabled)
+    {
+        GlobalPinMode = enabled;
+    }
+
+    /// <summary>
+    /// Hides all currently active Context UIs in the scene.
+    /// </summary>
+    public static void HideAll()
+    {
+        for (int i = _activeDisplays.Count - 1; i >= 0; i--)
+        {
+            if (_activeDisplays[i] != null)
+            {
+                _activeDisplays[i].Hide();
+            }
+        }
+    }
+
+    #endregion
 
     private void FindReferences()
     {
