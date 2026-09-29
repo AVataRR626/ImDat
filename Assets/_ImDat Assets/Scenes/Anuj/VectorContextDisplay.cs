@@ -1,0 +1,327 @@
+using UnityEngine;
+using TMPro;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+
+/// <summary>
+/// Displays capability information for a Vector block (Vector3WorldBase or Vector3WorldOp) when hovered in VR.
+/// Shows in list form whether the block is:
+/// - Locked / Unlocked
+/// - Can be deleted
+/// - Can be cloned
+/// - Can be swapped (Normal base: No, Resultant base / 2-operand Op: Yes)
+/// - Can be coloured
+/// - Can be unmerged (Merged in Op: Yes, Standalone / Empty Op: No)
+///
+/// Attach this script directly to your duplicated 'Context Canvas'.
+/// </summary>
+[ExecuteAlways]
+public class VectorContextDisplay : MonoBehaviour
+{
+    [Header("UI Text References")]
+    [Tooltip("The TextMeshPro component that displays the 6 capability lines. Auto-detected if left empty.")]
+    public TMP_Text bodyText;
+
+    [Tooltip("Optional TextMeshPro component for the title. Auto-detected if you have a separate title.")]
+    public TMP_Text titleText;
+
+    [Header("Target References (Optional)")]
+    [Tooltip("Target Vector3WorldBase. Auto-detected from parent if left empty.")]
+    public Vector3WorldBase targetVectorBase;
+
+    [Tooltip("Target Vector3WorldOp. Auto-detected from parent if left empty.")]
+    public Vector3WorldOp targetVectorOp;
+
+    [Header("Billboard & Rotation")]
+    [Tooltip("If true, automatically rotates this canvas to face the player's VR headset.")]
+    public bool billboardToCamera = true;
+
+    [Tooltip("Flips the billboard 180 degrees if facing the opposite direction.")]
+    public bool flip180 = false;
+
+    private Vector3WorldBase _vectorBase;
+    private Vector3WorldOp _vectorOp;
+    private Camera _mainCamera;
+
+    private void Awake()
+    {
+        FindReferences();
+    }
+
+    private void Start()
+    {
+        FindReferences();
+        UpdateBillboardRotation();
+        UpdateContextUI();
+    }
+
+    // Called automatically whenever the Context Canvas GameObject is activated (e.g. by Hover Entered event)
+    private void OnEnable()
+    {
+        FindReferences();
+        UpdateBillboardRotation();
+        UpdateContextUI();
+    }
+
+    private void LateUpdate()
+    {
+        UpdateBillboardRotation();
+    }
+
+    /// <summary>
+    /// Updates the canvas rotation to face the active VR/main camera.
+    /// </summary>
+    [ContextMenu("Face Camera Now")]
+    public void UpdateBillboardRotation()
+    {
+        if (!billboardToCamera) return;
+
+        Camera cam = GetTargetCamera();
+        if (cam == null) return;
+
+        // Plane-parallel billboarding matches camera screen orientation
+        Quaternion targetRotation = cam.transform.rotation;
+        if (flip180)
+            targetRotation *= Quaternion.Euler(0, 180f, 0);
+
+        transform.rotation = targetRotation;
+    }
+
+    private Camera GetTargetCamera()
+    {
+        if (_mainCamera != null && _mainCamera.isActiveAndEnabled)
+            return _mainCamera;
+
+        _mainCamera = Camera.main;
+#if UNITY_EDITOR
+        if (_mainCamera == null && !Application.isPlaying && UnityEditor.SceneView.lastActiveSceneView != null)
+            _mainCamera = UnityEditor.SceneView.lastActiveSceneView.camera;
+#endif
+        if (_mainCamera == null)
+            _mainCamera = FindFirstObjectByType<Camera>();
+
+        return _mainCamera;
+    }
+
+    private void OnValidate()
+    {
+        FindReferences();
+        UpdateBillboardRotation();
+    }
+
+    private void FindReferences()
+    {
+        if (targetVectorBase != null) _vectorBase = targetVectorBase;
+        if (targetVectorOp != null) _vectorOp = targetVectorOp;
+
+        if (_vectorBase == null && _vectorOp == null)
+        {
+            _vectorBase = GetComponentInParent<Vector3WorldBase>();
+            if (_vectorBase == null)
+                _vectorBase = GetComponent<Vector3WorldBase>();
+
+            if (_vectorBase == null)
+            {
+                _vectorOp = GetComponentInParent<Vector3WorldOp>();
+                if (_vectorOp == null)
+                    _vectorOp = GetComponent<Vector3WorldOp>();
+            }
+        }
+
+        if (bodyText == null)
+        {
+            bodyText = GetComponentInChildren<TMP_Text>(true);
+        }
+
+        if (titleText == null)
+        {
+            TMP_Text[] texts = GetComponentsInChildren<TMP_Text>(true);
+            foreach (var t in texts)
+            {
+                if (t != bodyText)
+                {
+                    titleText = t;
+                    break;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Evaluates the target vector/operation state and updates the list.
+    /// Can also be tested by right-clicking the component in the Inspector.
+    /// </summary>
+    [ContextMenu("Refresh Context UI")]
+    public void UpdateContextUI()
+    {
+        FindReferences();
+
+        if (bodyText == null) return;
+
+        if (_vectorOp != null)
+        {
+            UpdateContextUI_Op(_vectorOp);
+        }
+        else if (_vectorBase != null)
+        {
+            UpdateContextUI_Base(_vectorBase);
+        }
+    }
+
+    private void UpdateContextUI_Op(Vector3WorldOp op)
+    {
+        // Operation Name & Title
+        string opName = op.operation switch
+        {
+            Vector3WorldOp.Operation.Add => "ADD",
+            Vector3WorldOp.Operation.Sub => "SUB",
+            Vector3WorldOp.Operation.Cross => "CROSS",
+            Vector3WorldOp.Operation.Proj => "PROJ",
+            Vector3WorldOp.Operation.PlelPip => "PLELPIP",
+            _ => op.operation.ToString().ToUpper()
+        };
+
+        if (op.name.IndexOf("span", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            opName = "SPAN";
+
+        if (titleText != null)
+        {
+            titleText.text = $"<b>OPERATION ({opName})</b>";
+        }
+
+        // 1. Locked / Unlocked
+        bool isLocked = CheckIsLockedOp(op);
+        string lockStr = isLocked 
+            ? "<color=#F87171>Locked</color>" 
+            : "<color=#34D399>Unlocked</color>";
+
+        // 2. Can be deleted
+        string delStr = "<color=#34D399>Allowed</color>";
+
+        // 3. Can be cloned
+        // Simple blocks without operands cannot spawn clones until 2 vectors are merged
+        int operandCount = op.operands != null ? op.operands.Count : 0;
+        bool canClone = operandCount >= 2;
+        string cloneStr = canClone 
+            ? "<color=#34D399>Allowed (Result)</color>" 
+            : "<color=#F87171>No (Needs 2 vectors)</color>";
+
+        // 4. Can be swapped
+        // Only operations with 2 operands can have their operands swapped
+        bool canSwap = operandCount >= 2;
+        string swapStr = canSwap 
+            ? "<color=#34D399>Allowed</color>" 
+            : "<color=#F87171>No (Needs 2 vectors)</color>";
+
+        // 5. Can be coloured
+        Renderer rend = op.GetComponent<Renderer>() ?? op.GetComponentInChildren<Renderer>();
+        bool canColour = rend != null;
+        string colourStr = canColour 
+            ? "<color=#34D399>Allowed</color>" 
+            : "<color=#F87171>Blocked</color>";
+
+        // 6. Can be unmerged
+        // Can only unmerge if there are vectors inside the operation
+        bool canUnmerge = operandCount > 0;
+        string unmergeStr = canUnmerge 
+            ? $"<color=#34D399>Allowed ({operandCount} vector{(operandCount > 1 ? "s" : "")})</color>" 
+            : "<color=#F87171>No (Empty)</color>";
+
+        // Formatted List
+        bodyText.text =
+            $"<b>Status:</b>   {lockStr}\n" +
+            $"<b>Delete:</b>   {delStr}\n" +
+            $"<b>Clone:</b>    {cloneStr}\n" +
+            $"<b>Swap:</b>     {swapStr}\n" +
+            $"<b>Colour:</b>   {colourStr}\n" +
+            $"<b>Unmerge:</b>  {unmergeStr}";
+    }
+
+    private void UpdateContextUI_Base(Vector3WorldBase wb)
+    {
+        // 1. Locked / Unlocked
+        bool isLocked = CheckIsLockedBase(wb);
+        string lockStr = isLocked 
+            ? "<color=#F87171>Locked</color>" 
+            : "<color=#34D399>Unlocked</color>";
+
+        // 2. Can be deleted
+        string delStr = "<color=#34D399>Allowed</color>";
+
+        // 3. Can be cloned
+        bool canClone = wb.clonePrefab != null || wb.referenceValue != null;
+        string cloneStr = canClone 
+            ? "<color=#34D399>Allowed</color>" 
+            : "<color=#F87171>Blocked</color>";
+
+        // 4. Can be swapped
+        // Normal vector bases cannot be swapped, but resultant bases can!
+        bool isResultant = (wb.myOperation != null) || 
+                           (wb.referenceValue != null) ||
+                           (wb.GetComponentInParent<Vector3WorldOp>() != null) ||
+                           wb.name.IndexOf("result", System.StringComparison.OrdinalIgnoreCase) >= 0;
+
+        string swapStr = isResultant
+            ? "<color=#34D399>Allowed (Resultant)</color>"
+            : "<color=#F87171>No (Normal base)</color>";
+
+        // 5. Can be coloured
+        bool canColour = wb.transform.Find("Graphics") != null || wb.myRenderer != null;
+        string colourStr = canColour 
+            ? "<color=#34D399>Allowed</color>" 
+            : "<color=#F87171>Blocked</color>";
+
+        // 6. Can be unmerged
+        // Can only be unmerged if it is currently merged inside an operation block (myOperation != null)
+        bool canUnmerge = wb.myOperation != null || (wb.GetComponentInParent<Vector3WorldOp>() != null);
+        string unmergeStr = canUnmerge
+            ? "<color=#34D399>Allowed (Merged)</color>"
+            : "<color=#F87171>No (Standalone)</color>";
+
+        // Optional Title
+        if (titleText != null)
+        {
+            titleText.text = isResultant ? "<b>RESULTANT VECTOR</b>" : "<b>VECTOR BASE</b>";
+        }
+
+        // Formatted List
+        bodyText.text =
+            $"<b>Status:</b>   {lockStr}\n" +
+            $"<b>Delete:</b>   {delStr}\n" +
+            $"<b>Clone:</b>    {cloneStr}\n" +
+            $"<b>Swap:</b>     {swapStr}\n" +
+            $"<b>Colour:</b>   {colourStr}\n" +
+            $"<b>Unmerge:</b>  {unmergeStr}";
+    }
+
+    private bool CheckIsLockedBase(Vector3WorldBase wb)
+    {
+        Transform head = wb.transform.Find("VectorHead");
+        if (head != null)
+        {
+            Collider col = head.GetComponent<Collider>();
+            if (col != null && !col.enabled) return true;
+        }
+
+        Transform line = wb.transform.Find("Line");
+        if (line != null)
+        {
+            Collider col = line.GetComponent<Collider>();
+            if (col != null && !col.enabled) return true;
+        }
+
+        return false;
+    }
+
+    private bool CheckIsLockedOp(Vector3WorldOp op)
+    {
+        var grab = op.GetComponent<XRGrabInteractable>() ?? op.GetComponentInChildren<XRGrabInteractable>();
+        if (grab != null && !grab.enabled) return true;
+
+        var col = op.GetComponent<Collider>();
+        if (col != null && !col.enabled) return true;
+
+        return false;
+    }
+}
+
