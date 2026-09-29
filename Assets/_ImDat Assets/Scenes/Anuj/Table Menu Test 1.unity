@@ -8435,9 +8435,31 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -0.000000074505806
       objectReference: {fileID: 0}
+    - target: {fileID: 8551352751478873308, guid: 6091368e05703c74691417d6cb3fa846, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8984497939808420911, guid: 6091368e05703c74691417d6cb3fa846, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0.000000074505806
+      objectReference: {fileID: 0}
+    - target: {fileID: 9144756441738541570, guid: 6091368e05703c74691417d6cb3fa846, type: 3}
+      propertyPath: m_text
+      value: '<b>Status:</b>   <color=#34D399>Unlocked</color>
+
+        <b>Delete:</b>  
+        <color=#34D399>Allowed</color>
+
+        <b>Clone:</b>    <color=#F87171>No
+        (Needs 2 vectors)</color>
+
+        <b>Swap:</b>     <color=#F87171>No (Needs
+        2 vectors)</color>
+
+        <b>Colour:</b>   <color=#34D399>Allowed</color>
+
+        <b>Unmerge:</b> 
+        <color=#F87171>No (Empty)</color>'
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -10443,7 +10465,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 9a7bf6afec23d7f47b8876f1b124a22a, type: 3}
 --- !u!4 &8623688311298771119 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 1272077852892196525, guid: 9a7bf6afec23d7f47b8876f1b124a22a, type: 3}
+  m_CorrespondingSourceObject: {fileID: 812265867520679894, guid: 9a7bf6afec23d7f47b8876f1b124a22a, type: 3}
   m_PrefabInstance: {fileID: 8623688311298771118}
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &9108665820597706860 stripped
