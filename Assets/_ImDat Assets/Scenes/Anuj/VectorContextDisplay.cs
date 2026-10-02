@@ -52,10 +52,15 @@ public class VectorContextDisplay : MonoBehaviour
     [SerializeField]
     private bool pinMode = false;
 
+    [Header("Pin State")]
+    [Tooltip("Whether this specific block's context UI is pinned open.")]
+    [SerializeField]
+    private bool isPinned = false;
+    public bool IsPinned => isPinned;
+
     private Vector3WorldBase _vectorBase;
     private Vector3WorldOp _vectorOp;
     private Camera _mainCamera;
-    private bool _isPinnedOpen = false;
 
     private static readonly System.Collections.Generic.List<VectorContextDisplay> _activeDisplays = new();
 
@@ -140,7 +145,7 @@ public class VectorContextDisplay : MonoBehaviour
 
     /// <summary>
     /// Connect to XRGrabInteractable's "First Hover Entered" or "Hover Entered" event.
-    /// Handles showing the UI or toggling pinned state depending on Global settings.
+    /// Shows the context UI. If already pinned, ensures it is updated and visible.
     /// </summary>
     public void OnHoverEntered()
     {
@@ -150,39 +155,64 @@ public class VectorContextDisplay : MonoBehaviour
             return;
         }
 
-        if (GlobalPinMode)
-        {
-            // Toggle pinned state: hover once to pin open, hover again to dismiss
-            if (_isPinnedOpen)
-            {
-                _isPinnedOpen = false;
-                Hide();
-            }
-            else
-            {
-                _isPinnedOpen = true;
-                Show();
-            }
-        }
-        else
-        {
-            _isPinnedOpen = false;
-            Show();
-        }
+        // Show UI on hover
+        Show();
     }
 
     /// <summary>
     /// Connect to XRGrabInteractable's "Last Hover Exited" or "Hover Exited" event.
-    /// Only closes the UI if Pin Mode is OFF.
+    /// If pinned, the UI stays visible! If unpinned, the UI hides.
     /// </summary>
     public void OnHoverExited()
     {
-        // In Pin Mode, hovering off does NOT close the UI!
-        if (GlobalPinMode)
+        // Pinned UI does NOT disappear when hovering off
+        if (isPinned)
             return;
 
-        _isPinnedOpen = false;
         Hide();
+    }
+
+    /// <summary>
+    /// Connect to XRGrabInteractable's "Select Entered" (grip) or "Activated" (trigger) event.
+    /// Toggles pinned state:
+    /// - If unpinned -> pins it open so hovering off won't hide it.
+    /// - If pinned -> unpins it and hides it until hovered again.
+    /// </summary>
+    public void TogglePin()
+    {
+        if (!GlobalContextEnabled) return;
+
+        isPinned = !isPinned;
+
+        if (isPinned)
+        {
+            Show();
+        }
+        else
+        {
+            // Unpinned: hide immediately; user must hover again to see it
+            Hide();
+        }
+    }
+
+    /// <summary>
+    /// Alias for TogglePin, ideal for wiring directly to XR Select Entered (Grip).
+    /// </summary>
+    public void OnSelectEntered()
+    {
+        TogglePin();
+    }
+
+    /// <summary>
+    /// Explicitly sets the pinned state for this block.
+    /// </summary>
+    public void SetPinned(bool pinned)
+    {
+        isPinned = pinned;
+        if (isPinned)
+            Show();
+        else
+            Hide();
     }
 
     /// <summary>
@@ -201,7 +231,6 @@ public class VectorContextDisplay : MonoBehaviour
     /// </summary>
     public void Hide()
     {
-        _isPinnedOpen = false;
         gameObject.SetActive(false);
     }
 
@@ -322,7 +351,8 @@ public class VectorContextDisplay : MonoBehaviour
 
         if (titleText != null)
         {
-            titleText.text = $"<b>OPERATION ({opName})</b>";
+            string pinBadge = isPinned ? " <color=#FBBF24>[PINNED]</color>" : "";
+            titleText.text = $"<b>OPERATION ({opName})</b>{pinBadge}";
         }
 
         // 1. Locked / Unlocked
@@ -417,7 +447,9 @@ public class VectorContextDisplay : MonoBehaviour
         // Optional Title
         if (titleText != null)
         {
-            titleText.text = isResultant ? "<b>RESULTANT VECTOR</b>" : "<b>VECTOR BASE</b>";
+            string baseTitle = isResultant ? "<b>RESULTANT VECTOR</b>" : "<b>VECTOR BASE</b>";
+            string pinBadge = isPinned ? " <color=#FBBF24>[PINNED]</color>" : "";
+            titleText.text = $"{baseTitle}{pinBadge}";
         }
 
         // Formatted List
