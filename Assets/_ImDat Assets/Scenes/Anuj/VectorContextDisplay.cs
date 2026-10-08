@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -24,6 +25,9 @@ public class VectorContextDisplay : MonoBehaviour
 
     [Tooltip("Optional TextMeshPro component for the title. Auto-detected if you have a separate title.")]
     public TMP_Text titleText;
+
+    [Tooltip("Optional 'X' close button to dismiss the context card. Auto-detected if present in children.")]
+    public Button closeButton;
 
     [Header("Target References (Optional)")]
     [Tooltip("Target Vector3WorldBase. Auto-detected from parent if left empty.")]
@@ -204,6 +208,7 @@ public class VectorContextDisplay : MonoBehaviour
     #region Public XR Interaction Methods
 
     private float _lastToggleTime = -1f;
+    private float _closeCooldownUntil = -1f;
 
     /// <summary>
     /// Connect to XRGrabInteractable's "First Hover Entered" or "Hover Entered" event.
@@ -217,8 +222,24 @@ public class VectorContextDisplay : MonoBehaviour
             return;
         }
 
+        // If user recently dismissed via the 'X' button, don't immediately re-open while ray lingers
+        if (Time.unscaledTime < _closeCooldownUntil)
+            return;
+
         Debug.Log($"[VectorContextDisplay] HoverEntered on '{transform.parent?.name}' (isPinned={isPinned})");
         Show();
+    }
+
+    /// <summary>
+    /// Called when the 'X' button is clicked.
+    /// Unpins and closes the window with a short cooldown so it doesn't instantly re-open while ray is still pointing at the block.
+    /// </summary>
+    public void OnCloseButtonClicked()
+    {
+        Debug.Log($"[VectorContextDisplay] Close button 'X' clicked on '{transform.parent?.name}'");
+        isPinned = false;
+        _closeCooldownUntil = Time.unscaledTime + 0.6f;
+        Hide();
     }
 
     /// <summary>

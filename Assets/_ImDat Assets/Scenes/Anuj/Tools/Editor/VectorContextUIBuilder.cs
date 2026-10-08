@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEditor.Events;
@@ -128,8 +129,91 @@ public static class VectorContextUIBuilder
         display.UpdateContextUI();
         display.UpdateBillboardRotation();
 
-        // 4. Wire XRGrabInteractable Hover Events
+        // 4. Create or Update 'X' Close Button
+        CreateOrUpdateCloseButton(canvasGo, display);
+
+        // 5. Wire XRGrabInteractable Hover Events
         WireHoverEvents(root, canvasGo);
+    }
+
+    private static void CreateOrUpdateCloseButton(GameObject canvasGo, VectorContextDisplay display)
+    {
+        // Place close button inside panel or canvas root
+        Transform panel = canvasGo.transform.childCount > 0 ? canvasGo.transform.GetChild(0) : canvasGo.transform;
+        Transform existingBtn = panel.Find("Close Button");
+        GameObject btnGo;
+
+        if (existingBtn != null)
+        {
+            btnGo = existingBtn.gameObject;
+        }
+        else
+        {
+            btnGo = new GameObject("Close Button", typeof(RectTransform), typeof(Image), typeof(Button));
+            btnGo.transform.SetParent(panel, false);
+            Undo.RegisterCreatedObjectUndo(btnGo, "Create Close Button");
+        }
+
+        // Configure RectTransform (anchored top-right of the card)
+        RectTransform rt = btnGo.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(1f, 1f);
+        rt.anchorMax = new Vector2(1f, 1f);
+        rt.pivot = new Vector2(1f, 1f);
+        rt.anchoredPosition = new Vector2(-6f, -6f);
+        rt.sizeDelta = new Vector2(24f, 24f);
+
+        // Configure Image (dark translucent pill)
+        Image img = btnGo.GetComponent<Image>();
+        img.color = new Color(0.18f, 0.2f, 0.25f, 0.85f);
+        img.raycastTarget = true;
+
+        // Configure Button colors (soft red hover in VR)
+        Button btn = btnGo.GetComponent<Button>();
+        btn.targetGraphic = img;
+        var colors = btn.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(0.95f, 0.35f, 0.35f, 1f);
+        colors.pressedColor = new Color(0.75f, 0.15f, 0.15f, 1f);
+        colors.selectedColor = new Color(0.95f, 0.35f, 0.35f, 1f);
+        btn.colors = colors;
+
+        // Wire persistent onClick to VectorContextDisplay.OnCloseButtonClicked
+        for (int i = btn.onClick.GetPersistentEventCount() - 1; i >= 0; i--)
+        {
+            UnityEventTools.RemovePersistentListener(btn.onClick, i);
+        }
+        UnityEventTools.AddVoidPersistentListener(btn.onClick, display.OnCloseButtonClicked);
+
+        // Configure child Text (TMP) for the "X"
+        Transform existingText = btnGo.transform.Find("Text (TMP)");
+        GameObject textGo;
+        if (existingText != null)
+        {
+            textGo = existingText.gameObject;
+        }
+        else
+        {
+            textGo = new GameObject("Text (TMP)", typeof(RectTransform), typeof(TextMeshProUGUI));
+            textGo.transform.SetParent(btnGo.transform, false);
+        }
+
+        RectTransform textRt = textGo.GetComponent<RectTransform>();
+        textRt.anchorMin = Vector2.zero;
+        textRt.anchorMax = Vector2.one;
+        textRt.offsetMin = Vector2.zero;
+        textRt.offsetMax = Vector2.zero;
+
+        TextMeshProUGUI tmp = textGo.GetComponent<TextMeshProUGUI>();
+        tmp.text = "X";
+        tmp.fontSize = 14;
+        tmp.fontStyle = FontStyles.Bold;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.color = new Color(0.9f, 0.9f, 0.9f, 1f);
+        tmp.raycastTarget = false; // The button's Image handles the raycast
+
+        display.closeButton = btn;
+        EditorUtility.SetDirty(btnGo);
+        EditorUtility.SetDirty(display);
     }
 
     private static void WireHoverEvents(GameObject root, GameObject canvasGo)
