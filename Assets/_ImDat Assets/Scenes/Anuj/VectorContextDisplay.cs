@@ -67,11 +67,13 @@ public class VectorContextDisplay : MonoBehaviour
     private void Awake()
     {
         FindReferences();
+        HookInteractables();
     }
 
     private void Start()
     {
         FindReferences();
+        HookInteractables();
         UpdateBillboardRotation();
         UpdateContextUI();
     }
@@ -82,6 +84,7 @@ public class VectorContextDisplay : MonoBehaviour
             _activeDisplays.Add(this);
 
         FindReferences();
+        HookInteractables();
         UpdateBillboardRotation();
         UpdateContextUI();
     }
@@ -89,6 +92,63 @@ public class VectorContextDisplay : MonoBehaviour
     private void OnDisable()
     {
         _activeDisplays.Remove(this);
+    }
+
+    private void OnDestroy()
+    {
+        UnhookInteractables();
+    }
+
+    private readonly System.Collections.Generic.List<XRGrabInteractable> _hookedGrabs = new();
+
+    private void HookInteractables()
+    {
+        UnhookInteractables();
+
+        Transform rootTarget = transform.parent != null ? transform.parent : transform.root;
+        if (rootTarget != null)
+        {
+            var grabs = rootTarget.GetComponentsInChildren<XRGrabInteractable>(true);
+            foreach (var grab in grabs)
+            {
+                if (grab != null && !_hookedGrabs.Contains(grab))
+                {
+                    grab.selectEntered.AddListener(OnGrabSelectEntered);
+                    grab.hoverEntered.AddListener(OnGrabHoverEntered);
+                    grab.hoverExited.AddListener(OnGrabHoverExited);
+                    _hookedGrabs.Add(grab);
+                }
+            }
+        }
+    }
+
+    private void UnhookInteractables()
+    {
+        foreach (var grab in _hookedGrabs)
+        {
+            if (grab != null)
+            {
+                grab.selectEntered.RemoveListener(OnGrabSelectEntered);
+                grab.hoverEntered.RemoveListener(OnGrabHoverEntered);
+                grab.hoverExited.RemoveListener(OnGrabHoverExited);
+            }
+        }
+        _hookedGrabs.Clear();
+    }
+
+    private void OnGrabSelectEntered(SelectEnterEventArgs args)
+    {
+        OnSelectEntered();
+    }
+
+    private void OnGrabHoverEntered(HoverEnterEventArgs args)
+    {
+        OnHoverEntered();
+    }
+
+    private void OnGrabHoverExited(HoverExitEventArgs args)
+    {
+        OnHoverExited();
     }
 
     private void LateUpdate()
@@ -143,6 +203,8 @@ public class VectorContextDisplay : MonoBehaviour
 
     #region Public XR Interaction Methods
 
+    private float _lastToggleTime = -1f;
+
     /// <summary>
     /// Connect to XRGrabInteractable's "First Hover Entered" or "Hover Entered" event.
     /// Shows the context UI. If already pinned, ensures it is updated and visible.
@@ -155,7 +217,7 @@ public class VectorContextDisplay : MonoBehaviour
             return;
         }
 
-        // Show UI on hover
+        Debug.Log($"[VectorContextDisplay] HoverEntered on '{transform.parent?.name}' (isPinned={isPinned})");
         Show();
     }
 
@@ -167,8 +229,12 @@ public class VectorContextDisplay : MonoBehaviour
     {
         // Pinned UI does NOT disappear when hovering off
         if (isPinned)
+        {
+            Debug.Log($"[VectorContextDisplay] HoverExited on '{transform.parent?.name}' -> Keeping OPEN (Pinned)");
             return;
+        }
 
+        Debug.Log($"[VectorContextDisplay] HoverExited on '{transform.parent?.name}' -> HIDING (Unpinned)");
         Hide();
     }
 
@@ -182,7 +248,16 @@ public class VectorContextDisplay : MonoBehaviour
     {
         if (!GlobalContextEnabled) return;
 
+        // Debounce to prevent multiple events (e.g. from multiple interactables or double calls) in the same instant
+        if (Time.unscaledTime - _lastToggleTime < 0.25f)
+        {
+            Debug.Log($"[VectorContextDisplay] Ignored duplicate TogglePin on '{transform.parent?.name}' (debounce window active)");
+            return;
+        }
+        _lastToggleTime = Time.unscaledTime;
+
         isPinned = !isPinned;
+        Debug.Log($"[VectorContextDisplay] *** PIN TOGGLED on '{transform.parent?.name}' -> isPinned is now {isPinned} ***");
 
         if (isPinned)
         {
@@ -372,8 +447,8 @@ public class VectorContextDisplay : MonoBehaviour
             ? "<color=#34D399>Allowed (Result)</color>" 
             : "<color=#F87171>No (Needs 2 vectors)</color>";
 
-        // 4. Can be swapped
-        // Only operations with 2 operands can have their operands swapped
+        // 4. Can be swapped (Omitted for ADD since addition is commutative)
+        bool isAdd = op.operation == Vector3WorldOp.Operation.Add;
         bool canSwap = operandCount >= 2;
         string swapStr = canSwap 
             ? "<color=#34D399>Allowed</color>" 
@@ -394,11 +469,13 @@ public class VectorContextDisplay : MonoBehaviour
             : "<color=#F87171>No (Empty)</color>";
 
         // Formatted List
+        string swapLine = isAdd ? "" : $"<b>Swap:</b>     {swapStr}\n";
+
         bodyText.text =
             $"<b>Status:</b>   {lockStr}\n" +
             $"<b>Delete:</b>   {delStr}\n" +
             $"<b>Clone:</b>    {cloneStr}\n" +
-            $"<b>Swap:</b>     {swapStr}\n" +
+            swapLine +
             $"<b>Colour:</b>   {colourStr}\n" +
             $"<b>Unmerge:</b>  {unmergeStr}";
     }

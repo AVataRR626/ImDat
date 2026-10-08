@@ -11,8 +11,9 @@ using UnityEditor.Events;
 /// </summary>
 public static class VectorContextUIBuilder
 {
-    private static readonly string[] OperationPrefabPaths = new string[]
+    private static readonly string[] AllPrefabPaths = new string[]
     {
+        "Assets/_ImDat Assets/Prefabs/Vector3 Prefabs/Vector3 World Base.prefab",
         "Assets/_ImDat Assets/Prefabs/Vector3 Prefabs/Vector3 World Op Add.prefab",
         "Assets/_ImDat Assets/Prefabs/Vector3 Prefabs/Vector3 World Op Sub.prefab",
         "Assets/_ImDat Assets/Prefabs/Vector3 Prefabs/Vector3 World Op Cross.prefab",
@@ -21,11 +22,11 @@ public static class VectorContextUIBuilder
         "Assets/_ImDat Assets/Prefabs/Vector3 Prefabs/Vector3 World Op PlelPip.prefab"
     };
 
-    [MenuItem("ImDat/Context UI/Setup All Vector Operation Prefabs")]
-    public static void SetupAllOperationPrefabs()
+    [MenuItem("ImDat/Context UI/Setup All Vector Prefabs (Base & Ops)")]
+    public static void SetupAllVectorPrefabs()
     {
         int count = 0;
-        foreach (string path in OperationPrefabPaths)
+        foreach (string path in AllPrefabPaths)
         {
             GameObject prefab = PrefabUtility.LoadPrefabContents(path);
             if (prefab != null)
@@ -44,7 +45,7 @@ public static class VectorContextUIBuilder
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log($"[VectorContextUIBuilder] Finished configuring {count} Operation prefabs.");
+        Debug.Log($"[VectorContextUIBuilder] Finished configuring {count} Vector prefabs.");
     }
 
     [MenuItem("ImDat/Context UI/Add Context Canvas to Selected")]
@@ -140,23 +141,37 @@ public static class VectorContextUIBuilder
             return;
         }
 
-        // Clean out any old/stale listeners for canvasGo.SetActive
+        VectorContextDisplay display = canvasGo.GetComponent<VectorContextDisplay>();
+        if (display == null)
+        {
+            Debug.LogWarning($"[VectorContextUIBuilder] No VectorContextDisplay found on {canvasGo.name}. Events not wired.");
+            return;
+        }
+
+        // Clean out any old/stale listeners for canvasGo or display
         for (int i = grab.hoverEntered.GetPersistentEventCount() - 1; i >= 0; i--)
         {
-            if (grab.hoverEntered.GetPersistentTarget(i) == canvasGo)
+            var target = grab.hoverEntered.GetPersistentTarget(i);
+            if (target == canvasGo || target == display)
                 UnityEventTools.RemovePersistentListener(grab.hoverEntered, i);
         }
         for (int i = grab.hoverExited.GetPersistentEventCount() - 1; i >= 0; i--)
         {
-            if (grab.hoverExited.GetPersistentTarget(i) == canvasGo)
+            var target = grab.hoverExited.GetPersistentTarget(i);
+            if (target == canvasGo || target == display)
                 UnityEventTools.RemovePersistentListener(grab.hoverExited, i);
         }
+        for (int i = grab.selectEntered.GetPersistentEventCount() - 1; i >= 0; i--)
+        {
+            var target = grab.selectEntered.GetPersistentTarget(i);
+            if (target == canvasGo || target == display)
+                UnityEventTools.RemovePersistentListener(grab.selectEntered, i);
+        }
 
-        // Add HoverEntered -> SetActive(true)
-        UnityEventTools.AddBoolPersistentListener(grab.hoverEntered, canvasGo.SetActive, true);
-
-        // Add HoverExited -> SetActive(false)
-        UnityEventTools.AddBoolPersistentListener(grab.hoverExited, canvasGo.SetActive, false);
+        // Wire to VectorContextDisplay methods:
+        UnityEventTools.AddVoidPersistentListener(grab.hoverEntered, display.OnHoverEntered);
+        UnityEventTools.AddVoidPersistentListener(grab.hoverExited, display.OnHoverExited);
+        UnityEventTools.AddVoidPersistentListener(grab.selectEntered, display.OnSelectEntered);
 
         EditorUtility.SetDirty(grab);
     }
