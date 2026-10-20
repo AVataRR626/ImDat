@@ -24,16 +24,24 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 [RequireComponent(typeof(XRGrabInteractable))]
 public class MovementGridVisualiser : MonoBehaviour
 {
+    [Header("Grid Dimensions")]
     public float gridSize   = 1f;
+
+    [Tooltip("Fixed size of the wireframe snap cubes (representing vector bases and operations). The padding/gap between cubes changes as grid size changes.")]
+    [Range(0.02f, 0.2f)]
+    public float cubeSize   = 0.05f;
+
     public int   cellRadius = 4;   // cells in each direction for the reference grid lines
     public int markerRadius = 1;
 
+    [Header("Visual Colours")]
     public Color xColour        = new Color(1f,    0.25f, 0.25f, 0.55f);  // red
     public Color yColour        = new Color(0.25f, 1f,    0.25f, 0.55f);  // green
     public Color zColour        = new Color(0.25f, 0.60f, 1f,    0.55f);  // blue
     public Color snapCubeColour = new Color(1f,    1f,    0.20f, 1f);      // bright yellow — active
     public Color dimCubeColour  = new Color(0.55f, 0.55f, 0.55f, 0.35f);  // grey — inactive
 
+    [Header("Feedback")]
     public float holdShakeSpeed     = 4f;
     public float hapticAmplitude    = 0.25f;
     public float hapticDuration     = 0.08f;
@@ -43,18 +51,23 @@ public class MovementGridVisualiser : MonoBehaviour
     private XRGrabInteractable _interactable;
     private GameObject         _gridRoot;
     private readonly List<LineRenderer> _lines = new();
+    private float              _lastGridSize = -1f;
+    private float              _lastCubeSize = -1f;
 
     // V2: per-cube line renderer lists, keyed by grid index (xi, yi, zi)
     private readonly Dictionary<(int, int, int), List<LineRenderer>> _cubeLines = new();
     // V2: last highlighted cell — used to skip redundant color updates
     private (int, int, int) _activeCell = (int.MaxValue, int.MaxValue, int.MaxValue);
 
-    // Baseline widths restored on release
-    private const float ActiveWidth = 0.008f;
-    private const float DimWidth    = 0.003f;
+    // Dynamic line widths proportioned to the cube size
+    private float ActiveWidth => Mathf.Clamp(cubeSize * 0.07f, 0.002f, 0.008f);
+    private float DimWidth    => Mathf.Clamp(cubeSize * 0.035f, 0.001f, 0.004f);
 
     void Awake()
     {
+        if (cubeSize > 0.2f || cubeSize < 0.02f)
+            cubeSize = 0.05f;
+
         _interactable = GetComponent<XRGrabInteractable>();
         _interactable.selectEntered.AddListener(OnGrab);
         _interactable.selectExited.AddListener(OnRelease);
@@ -73,6 +86,13 @@ public class MovementGridVisualiser : MonoBehaviour
     void Update()
     {
         if (_gridRoot == null) return;
+
+        // If gridSize or cubeSize was modified while grabbed (e.g. via UI slider), rebuild grid
+        if (!Mathf.Approximately(_lastGridSize, gridSize) || !Mathf.Approximately(_lastCubeSize, cubeSize))
+        {
+            RebuildGrid();
+            return;
+        }
 
         // V3: grid root stays fixed UNTIL the object leaves the marker radius,
         // then the grid recenters on the new snap position.
@@ -121,6 +141,14 @@ public class MovementGridVisualiser : MonoBehaviour
         }
     }
 
+    void RebuildGrid()
+    {
+        if (_gridRoot == null) return;
+        Vector3 curOrigin = _gridRoot.transform.position;
+        DestroyGrid();
+        BuildGridAt(curOrigin);
+    }
+
 
 
     System.Collections.IEnumerator HoldFeedbackLoop(SelectEnterEventArgs grabArgs)
@@ -137,9 +165,9 @@ public class MovementGridVisualiser : MonoBehaviour
 
             if (_cubeLines.Count > 0 && _cubeLines.TryGetValue(_activeCell, out var activeLRs))
             {
-                // pulse 0→1→0 using sine, then remap to [baseWidth, peakWidth]
+                // pulse 0→1→0 using sine, then remap to [ActiveWidth, ActiveWidth * 1.5f]
                 float pulse      = (Mathf.Sin(Time.time * holdShakeSpeed * Mathf.PI) + 1f) * 0.5f;
-                float lineWidth  = Mathf.Lerp(ActiveWidth, ActiveWidth * 3.5f, pulse);
+                float lineWidth  = Mathf.Lerp(ActiveWidth, ActiveWidth * 1.5f, pulse);
                 Color lineColour = Color.Lerp(snapCubeColour,
                                               new Color(1f, 1f, 1f, 1f), pulse * 0.4f);
 
@@ -182,9 +210,13 @@ public class MovementGridVisualiser : MonoBehaviour
     void BuildGrid()
     {
         if (_gridRoot != null) return;
+        BuildGridAt(Snap(transform.position));
+    }
 
-        // V2: anchor at the grab origin (nearest snap point) and never move it
-        Vector3 grabOrigin = Snap(transform.position);
+    void BuildGridAt(Vector3 grabOrigin)
+    {
+        _lastGridSize = gridSize;
+        _lastCubeSize = cubeSize;
 
         _gridRoot = new GameObject($"[Grid] {name}");
         _gridRoot.transform.position = grabOrigin;
@@ -245,13 +277,16 @@ public class MovementGridVisualiser : MonoBehaviour
 
     /// <summary>
     /// Places a wireframe cube at every grid point within markerRadius.
-    /// All cubes start dim; Update() lights up the nearest one each frame.
-    /// Line renderers are stored in _cubeLines so Update can recolour them.
+    /// The cubes stay a fixed size representing the vector bases and operations,
+    /// meaning the gap/padding between them scales dynamically as gridSize increases or decreases.
     /// </summary>
     void BuildSnapCubes()
     {
         int   mr = Mathf.Max(0, markerRadius);
-        float h  = gridSize * 0.35f;   // half-extent: 70 % of cell width
+        // Fixed cube half-extent strictly representing the vector base / operation dimensions (~0.05m).
+        // It does NOT change with gridSize — only the padding/gap between cubes changes.
+        float effectiveSize = (cubeSize >= 0.02f && cubeSize <= 0.2f) ? cubeSize : 0.05f;
+        float h  = effectiveSize * 0.5f;
 
         for (int xi = -mr; xi <= mr; xi++)
         for (int yi = -mr; yi <= mr; yi++)
@@ -288,7 +323,7 @@ public class MovementGridVisualiser : MonoBehaviour
         var lr           = go.AddComponent<LineRenderer>();
         lr.material      = LineMaterial(dimCubeColour);
         lr.startColor    = lr.endColor = dimCubeColour;
-        lr.startWidth    = lr.endWidth = 0.003f;
+        lr.startWidth    = lr.endWidth = DimWidth;
         lr.positionCount = 2;
         lr.SetPosition(0, start);
         lr.SetPosition(1, end);

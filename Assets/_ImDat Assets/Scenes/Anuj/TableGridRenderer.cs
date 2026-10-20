@@ -37,6 +37,12 @@ public class TableGridRenderer : MonoBehaviour
     void OnValidate()
     {
         // Rebuild in the Editor whenever an Inspector value changes.
+        RebuildGrid();
+    }
+
+    /// <summary>Clears and rebuilds the table grid at runtime when properties change.</summary>
+    public void RebuildGrid()
+    {
         ClearGrid();
         BuildGrid();
     }

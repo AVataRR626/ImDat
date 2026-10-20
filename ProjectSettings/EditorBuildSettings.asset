@@ -5,19 +5,22 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/_ImDat Assets/Scenes/Anuj/Hand Testing Scene 1.unity
     guid: a2ccbbeb12ad5497797e5f2822b37c50
+  - enabled: 1
+    path: Assets/_ImDat Assets/Scenes/Anuj/Table Menu Test 1.unity
+    guid: 9b430acca75a0404a8a76916272afe2a
   - enabled: 0
     path: Assets/_ImDat Assets/Scenes/Matt/Qual Workbench.unity
     guid: 61b292e6abc54a242ba6a00a1f127571
-  - enabled: 1
+  - enabled: 0
     path: Assets/_ImDat Assets/Scenes/Anuj/DemoScene 1.unity
     guid: 35b3faa9be7224e4cab714d308bcc629
-  - enabled: 1
+  - enabled: 0
     path: Assets/_ImDat Assets/Scenes/Anuj/DemoScene 2.unity
     guid: 86a85764ea47442cd81f628d0533395e
-  - enabled: 1
+  - enabled: 0
     path: Assets/_ImDat Assets/Scenes/Anuj/DemoScene 3.unity
     guid: 8089e33c6329343ac91a03eb8c205e2d
   m_configObjects:

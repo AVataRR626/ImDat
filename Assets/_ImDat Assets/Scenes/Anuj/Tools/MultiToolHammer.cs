@@ -342,38 +342,11 @@ public class MultiToolHammer : MonoBehaviour
         Vector3WorldBase wb = FindVectorBase(hitObject);
         if (wb == null) return;
 
-        bool isLocked = _lockedVectors.Contains(wb);
+        bool isLocked = HammerLock.IsVectorLocked(wb);
+        HammerLock.SetVectorLocked(wb, !isLocked);
 
-        if (!isLocked)
-        {
-            _lockedVectors.Add(wb);
-            SetChildInteractable(wb, "Line", false);
-            SetChildInteractable(wb, "VectorHead", false);
-
-            if (wb.referenceValue != null)
-            {
-                _savedLockRefs[wb] = wb.referenceValue;
-                wb.referenceValue = null;
-            }
-
-            _cooldown = cooldownDuration;
-            Debug.Log($"[MultiToolHammer:Lock] LOCKED: '{wb.name}'");
-        }
-        else
-        {
-            _lockedVectors.Remove(wb);
-            SetChildInteractable(wb, "Line", true);
-            SetChildInteractable(wb, "VectorHead", true);
-
-            if (_savedLockRefs.TryGetValue(wb, out Vector3Relay savedRef))
-            {
-                wb.referenceValue = savedRef;
-                _savedLockRefs.Remove(wb);
-            }
-
-            _cooldown = cooldownDuration;
-            Debug.Log($"[MultiToolHammer:Lock] UNLOCKED: '{wb.name}'");
-        }
+        _cooldown = cooldownDuration;
+        Debug.Log($"[MultiToolHammer:Lock] {(!isLocked ? "LOCKED" : "UNLOCKED")}: '{wb.name}'");
     }
 
     private void ExecuteSeparate(GameObject hitObject)

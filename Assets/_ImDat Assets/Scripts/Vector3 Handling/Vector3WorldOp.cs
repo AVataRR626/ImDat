@@ -144,6 +144,13 @@ public class Vector3WorldOp : MonoBehaviour
                     operands.Add(wb);
                     wb.myOperation = this;
 
+                    // Permanently close the merged base vector's context UI
+                    VectorContextDisplay baseDisplay = wb.GetComponentInChildren<VectorContextDisplay>(true);
+                    if (baseDisplay != null)
+                    {
+                        baseDisplay.CloseForMerge();
+                    }
+
                     IRelayReferencePoint rrp = wb.GetComponent<IRelayReferencePoint>();
 
                     //---- Handle Operations ----

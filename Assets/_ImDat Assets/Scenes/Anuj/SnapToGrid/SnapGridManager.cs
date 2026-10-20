@@ -22,14 +22,29 @@ public class SnapGridManager : MonoBehaviour
         set { _snapEnabled = value; ApplySnapToggle(); }
     }
     public float gridSize = 1f;
+
+    [Tooltip("Fixed size of each wireframe snap cube (representing vector bases and operations). The padding/gap between cubes changes with gridSize.")]
+    [Range(0.02f, 0.2f)]
+    public float cubeSize = 0.05f;
+
     public int gridCellRadius = 4;
     public TableGridRenderer tableGrid;
 
     private readonly List<MovementGridVisualiser> _visualisers = new();
     private LevelManager _levelManager;
 
+    void Awake()
+    {
+        // Enforce the 0.02 - 0.2 range (default 0.05m) if an outdated/uninitialized serialized value is present
+        if (cubeSize > 0.2f || cubeSize < 0.02f)
+            cubeSize = 0.05f;
+    }
+
     void Start()
     {
+        if (cubeSize > 0.2f || cubeSize < 0.02f)
+            cubeSize = 0.05f;
+
         _levelManager = FindFirstObjectByType<LevelManager>();
 
         XRGrabInteractable[] all = FindObjectsByType<XRGrabInteractable>(FindObjectsSortMode.None);
@@ -37,10 +52,23 @@ public class SnapGridManager : MonoBehaviour
             RegisterInteractable(interactable);
 
         ApplySnapToggle();
-        Debug.Log($"[SnapGridManager] Registered {all.Length} interactable(s). Snap={_snapEnabled}, GridSize={gridSize}");
+        Debug.Log($"[SnapGridManager] Registered {all.Length} interactable(s). Snap={_snapEnabled}, GridSize={gridSize}, CubeSize={cubeSize}");
     }
 
-    void OnValidate() => ApplySnapToggle();
+    void OnValidate()
+    {
+        cubeSize = Mathf.Clamp(cubeSize, 0.02f, 0.2f);
+        ApplySnapToggle();
+        foreach (var vis in _visualisers)
+        {
+            if (vis != null)
+            {
+                vis.gridSize   = gridSize;
+                vis.cubeSize   = cubeSize;
+                vis.cellRadius = gridCellRadius;
+            }
+        }
+    }
 
     /// <summary>Wire to a UI Toggle's OnValueChanged event.</summary>
     public void SetSnapEnabled(bool value) => snapEnabled = value;
@@ -49,9 +77,26 @@ public class SnapGridManager : MonoBehaviour
     public void SetGridSize(float value)
     {
         gridSize = Mathf.Max(0.01f, value);
+        if (tableGrid != null)
+        {
+            tableGrid.gridSize = gridSize;
+            tableGrid.RebuildGrid();
+        }
         foreach (var vis in _visualisers)
             if (vis != null) vis.gridSize = gridSize;
         Debug.Log($"[SnapGridManager] Grid size → {gridSize}");
+    }
+
+    /// <summary>Wire to an XR Slider's OnValueChanged event to change cube size.</summary>
+    public void SetCubeSize(float value)
+    {
+        cubeSize = Mathf.Clamp(value, 0.02f, 0.2f);
+        foreach (var vis in _visualisers)
+        {
+            if (vis != null)
+                vis.cubeSize = cubeSize;
+        }
+        Debug.Log($"[SnapGridManager] Cube size → {cubeSize}");
     }
 
     /// <summary>Call this for XRGrabInteractables spawned at runtime (e.g. clones).</summary>
@@ -62,6 +107,7 @@ public class SnapGridManager : MonoBehaviour
         var vis = interactable.GetComponent<MovementGridVisualiser>()
                ?? interactable.gameObject.AddComponent<MovementGridVisualiser>();
         vis.gridSize   = gridSize;
+        vis.cubeSize   = cubeSize;
         vis.cellRadius = gridCellRadius;
         vis.enabled    = _snapEnabled;
         if (!_visualisers.Contains(vis)) _visualisers.Add(vis);

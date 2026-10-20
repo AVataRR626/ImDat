@@ -40,11 +40,24 @@ public class HammerLock : MonoBehaviour
 
         if (wb == null) return;
 
-        bool isCurrentlyLocked = _lockedVectors.Contains(wb);
+        bool isCurrentlyLocked = IsVectorLocked(wb);
+        SetVectorLocked(wb, !isCurrentlyLocked);
+        _cooldown = CooldownDuration;
+    }
 
-        if (!isCurrentlyLocked)
+    public static bool IsVectorLocked(Vector3WorldBase wb)
+    {
+        return wb != null && _lockedVectors.Contains(wb);
+    }
+
+    public static void SetVectorLocked(Vector3WorldBase wb, bool locked)
+    {
+        if (wb == null) return;
+
+        if (locked)
         {
-            _lockedVectors.Add(wb);
+            if (!_lockedVectors.Contains(wb))
+                _lockedVectors.Add(wb);
 
             SetChildInteractable(wb, "Line", false);
             SetChildInteractable(wb, "VectorHead", false);
@@ -53,8 +66,6 @@ public class HammerLock : MonoBehaviour
                 _savedRefs[wb] = wb.referenceValue;
                 wb.referenceValue = null;
             }
-
-            _cooldown = CooldownDuration;
             Debug.Log($"[HammerLock] LOCKED '{wb.name}'");
         }
         else
@@ -69,13 +80,11 @@ public class HammerLock : MonoBehaviour
                 wb.referenceValue = savedRef;
                 _savedRefs.Remove(wb);
             }
-
-            _cooldown = CooldownDuration;
             Debug.Log($"[HammerLock] UNLOCKED '{wb.name}'");
         }
     }
 
-    void SetChildInteractable(Vector3WorldBase wb, string childName, bool enabled)
+    public static void SetChildInteractable(Vector3WorldBase wb, string childName, bool enabled)
     {
         Transform child = wb.transform.Find(childName);
         if (child == null) return;

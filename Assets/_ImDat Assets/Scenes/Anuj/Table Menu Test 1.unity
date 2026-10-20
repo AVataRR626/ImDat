@@ -1259,7 +1259,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5565742937273415945, guid: 78feab5ec6ed3cd489e766a138318efc, type: 3}
   m_PrefabInstance: {fileID: 5483309363696788224}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1480795860}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d182a47e92b3c14890ba619e34e5a911, type: 3}
@@ -2480,12 +2480,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 5233266703058030386, guid: 1533edfc9b9377241ae23f3ed076bd66, type: 3}
   m_PrefabInstance: {fileID: 1780398356}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &566249286 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1378359020341869145, guid: 82a4b4bf5ba341c4e8f4c4699880c5a6, type: 3}
+  m_PrefabInstance: {fileID: 738799674}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &619127463 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7567803458868776272, guid: 1533edfc9b9377241ae23f3ed076bd66, type: 3}
   m_PrefabInstance: {fileID: 1780398356}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2142991994}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d182a47e92b3c14890ba619e34e5a911, type: 3}
@@ -3046,7 +3051,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1378359020341869145, guid: 82a4b4bf5ba341c4e8f4c4699880c5a6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1446171875}
   m_SourcePrefab: {fileID: 100100000, guid: 82a4b4bf5ba341c4e8f4c4699880c5a6, type: 3}
 --- !u!4 &738799675 stripped
 Transform:
@@ -4339,6 +4347,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 900557650}
   m_CullTransparentMesh: 1
+--- !u!1 &902111184 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8551352751478873308, guid: 6091368e05703c74691417d6cb3fa846, type: 3}
+  m_PrefabInstance: {fileID: 204768900042210233}
+  m_PrefabAsset: {fileID: 0}
 --- !u!65 &927830823 stripped
 BoxCollider:
   m_CorrespondingSourceObject: {fileID: 6243543502945582, guid: 0e44886e71a46124bb0031a57f47ccff, type: 3}
@@ -4801,7 +4814,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 957970163130720139, guid: 7246e5d92416ce042a4031fae8b0c84d, type: 3}
   m_PrefabInstance: {fileID: 7732576849683858584}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2112891527}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d182a47e92b3c14890ba619e34e5a911, type: 3}
@@ -5037,7 +5050,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4333282699091239509, guid: 0e44886e71a46124bb0031a57f47ccff, type: 3}
   m_PrefabInstance: {fileID: 3148980377469467578}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1881591681}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d182a47e92b3c14890ba619e34e5a911, type: 3}
@@ -6578,12 +6591,31 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5792221025071194081, guid: 82a4b4bf5ba341c4e8f4c4699880c5a6, type: 3}
   m_PrefabInstance: {fileID: 738799674}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 566249286}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d182a47e92b3c14890ba619e34e5a911, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VectorContextDisplay
+--- !u!114 &1446171875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 566249286}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7951c64acb0fa62458bf30a60089fe2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster
+  m_IgnoreReversedGraphics: 0
+  m_CheckFor2DOcclusion: 0
+  m_CheckFor3DOcclusion: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RaycastTriggerInteraction: 1
 --- !u!1 &1459892944
 GameObject:
   m_ObjectHideFlags: 0
@@ -6745,6 +6777,30 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1478320047}
   m_CullTransparentMesh: 0
+--- !u!1 &1480795860 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1044709609921993905, guid: 78feab5ec6ed3cd489e766a138318efc, type: 3}
+  m_PrefabInstance: {fileID: 5483309363696788224}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1480795865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1480795860}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7951c64acb0fa62458bf30a60089fe2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster
+  m_IgnoreReversedGraphics: 0
+  m_CheckFor2DOcclusion: 0
+  m_CheckFor3DOcclusion: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RaycastTriggerInteraction: 1
 --- !u!114 &1495165417 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7452232763456472641, guid: cc0d6bd3aca3b5d4a986e27ce112e071, type: 3}
@@ -6761,12 +6817,31 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3886169326640789860, guid: 6091368e05703c74691417d6cb3fa846, type: 3}
   m_PrefabInstance: {fileID: 204768900042210233}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 902111184}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d182a47e92b3c14890ba619e34e5a911, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VectorContextDisplay
+--- !u!114 &1500334219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 902111184}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7951c64acb0fa62458bf30a60089fe2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster
+  m_IgnoreReversedGraphics: 0
+  m_CheckFor2DOcclusion: 0
+  m_CheckFor3DOcclusion: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RaycastTriggerInteraction: 1
 --- !u!1001 &1542318347
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8174,7 +8249,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3045784969082104040, guid: 1533edfc9b9377241ae23f3ed076bd66, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2142991999}
   m_SourcePrefab: {fileID: 100100000, guid: 1533edfc9b9377241ae23f3ed076bd66, type: 3}
 --- !u!4 &1780398357 stripped
 Transform:
@@ -8426,6 +8504,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9085046f02f69544eb97fd06b6048fe2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &1881591681 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9178364401880238061, guid: 0e44886e71a46124bb0031a57f47ccff, type: 3}
+  m_PrefabInstance: {fileID: 3148980377469467578}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1881591686
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1881591681}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7951c64acb0fa62458bf30a60089fe2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster
+  m_IgnoreReversedGraphics: 0
+  m_CheckFor2DOcclusion: 0
+  m_CheckFor3DOcclusion: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RaycastTriggerInteraction: 1
 --- !u!1 &1887197405
 GameObject:
   m_ObjectHideFlags: 0
@@ -9972,6 +10074,30 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2106027412}
   m_CullTransparentMesh: 1
+--- !u!1 &2112891527 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5623189047100848691, guid: 7246e5d92416ce042a4031fae8b0c84d, type: 3}
+  m_PrefabInstance: {fileID: 7732576849683858584}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2112891532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2112891527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7951c64acb0fa62458bf30a60089fe2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster
+  m_IgnoreReversedGraphics: 0
+  m_CheckFor2DOcclusion: 0
+  m_CheckFor3DOcclusion: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RaycastTriggerInteraction: 1
 --- !u!1001 &2113631880
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10118,6 +10244,30 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4455438662752596672, guid: b0c78422845bac948a9080175e57ffff, type: 3}
   m_PrefabInstance: {fileID: 2113631880}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2142991994 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3045784969082104040, guid: 1533edfc9b9377241ae23f3ed076bd66, type: 3}
+  m_PrefabInstance: {fileID: 1780398356}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2142991999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142991994}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7951c64acb0fa62458bf30a60089fe2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster
+  m_IgnoreReversedGraphics: 0
+  m_CheckFor2DOcclusion: 0
+  m_CheckFor3DOcclusion: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RaycastTriggerInteraction: 1
 --- !u!1001 &65600831110779464
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10545,7 +10695,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8551352751478873308, guid: 6091368e05703c74691417d6cb3fa846, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1500334219}
   m_SourcePrefab: {fileID: 100100000, guid: 6091368e05703c74691417d6cb3fa846, type: 3}
 --- !u!4 &204768900042210234 stripped
 Transform:
@@ -11170,7 +11323,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9178364401880238061, guid: 0e44886e71a46124bb0031a57f47ccff, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1881591686}
   m_SourcePrefab: {fileID: 100100000, guid: 0e44886e71a46124bb0031a57f47ccff, type: 3}
 --- !u!4 &3148980377469467579 stripped
 Transform:
@@ -11586,7 +11742,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1044709609921993905, guid: 78feab5ec6ed3cd489e766a138318efc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1480795865}
   m_SourcePrefab: {fileID: 100100000, guid: 78feab5ec6ed3cd489e766a138318efc, type: 3}
 --- !u!4 &5483309363696788225 stripped
 Transform:
@@ -12681,6 +12840,14 @@ PrefabInstance:
       propertyPath: m_FirstHoverEntered.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
+    - target: {fileID: 5623189047100848691, guid: 7246e5d92416ce042a4031fae8b0c84d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7359488872337712467, guid: 7246e5d92416ce042a4031fae8b0c84d, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 29
+      objectReference: {fileID: 0}
     - target: {fileID: 7702847845596630679, guid: 7246e5d92416ce042a4031fae8b0c84d, type: 3}
       propertyPath: m_LocalPosition.z
       value: -0.000000037252903
@@ -12716,7 +12883,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5623189047100848691, guid: 7246e5d92416ce042a4031fae8b0c84d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2112891532}
   m_SourcePrefab: {fileID: 100100000, guid: 7246e5d92416ce042a4031fae8b0c84d, type: 3}
 --- !u!114 &9108665820597706860 stripped
 MonoBehaviour:

@@ -234252,6 +234252,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SnapGridManager
   _snapEnabled: 1
   gridSize: 0.12
+  cubeSize: 0.05
   gridCellRadius: 4
   tableGrid: {fileID: 0}
 --- !u!4 &853715309

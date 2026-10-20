@@ -129,11 +129,172 @@ public static class VectorContextUIBuilder
         display.UpdateContextUI();
         display.UpdateBillboardRotation();
 
-        // 4. Create or Update 'X' Close Button
+        // 4. Ensure TrackedDeviceGraphicRaycaster exists for XR Ray Interactor
+        var raycaster = canvasGo.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>();
+        if (raycaster == null)
+        {
+            raycaster = canvasGo.AddComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>();
+        }
+        raycaster.checkFor3DOcclusion = false;
+        raycaster.checkFor2DOcclusion = false;
+
+        // 5. Configure Card Background (dark high-contrast slate + subtle rounded border)
+        ConfigureCardBackground(canvasGo);
+
+        // 6. Create or Update 'X' Close Button
         CreateOrUpdateCloseButton(canvasGo, display);
 
-        // 5. Wire XRGrabInteractable Hover Events
+        // 7. Create or Update Option A Lock Button
+        CreateOrUpdateLockButton(canvasGo, display);
+
+        // 8. Wire XRGrabInteractable Hover Events
         WireHoverEvents(root, canvasGo);
+    }
+
+    private static void ConfigureCardBackground(GameObject canvasGo)
+    {
+        Transform panel = canvasGo.transform.childCount > 0 ? canvasGo.transform.GetChild(0) : canvasGo.transform;
+        if (panel == null) return;
+
+        Image bgImage = panel.GetComponent<Image>();
+        if (bgImage == null)
+        {
+            bgImage = panel.gameObject.AddComponent<Image>();
+        }
+
+        // Use clean 9-sliced Round Radius 4 sprite for crisp rounded corners
+        Sprite roundSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Samples/XR Interaction Toolkit/3.5.0/Starter Assets/DemoAssets/Sprites/Round Radius 4.png");
+        if (roundSprite != null)
+        {
+            bgImage.sprite = roundSprite;
+            bgImage.type = Image.Type.Sliced;
+        }
+
+        // 94% opacity rich dark slate (RGB: 20, 26, 36) to prevent 3D scene from bleeding through
+        bgImage.color = new Color(0.08f, 0.10f, 0.14f, 0.94f);
+
+        // Crisp border outline around the entire card
+        Outline outline = panel.GetComponent<Outline>() ?? panel.gameObject.AddComponent<Outline>();
+        outline.effectColor = new Color(0.38f, 0.48f, 0.62f, 0.40f);
+        outline.effectDistance = new Vector2(1.2f, -1.2f);
+        outline.enabled = true;
+
+        EditorUtility.SetDirty(panel.gameObject);
+    }
+
+    private static void CreateOrUpdateLockButton(GameObject canvasGo, VectorContextDisplay display)
+    {
+        Transform panel = canvasGo.transform.childCount > 0 ? canvasGo.transform.GetChild(0) : canvasGo.transform;
+        Transform existingBtn = panel.Find("Lock Button");
+        GameObject btnGo;
+
+        if (existingBtn != null)
+        {
+            btnGo = existingBtn.gameObject;
+        }
+        else
+        {
+            btnGo = new GameObject("Lock Button", typeof(RectTransform), typeof(Image), typeof(Button));
+            btnGo.transform.SetParent(panel, false);
+            Undo.RegisterCreatedObjectUndo(btnGo, "Create Lock Button");
+        }
+
+        // Configure RectTransform (anchored top-left below Title)
+        RectTransform rt = btnGo.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0f, 1f);
+        rt.anchoredPosition = new Vector2(12f, -38f);
+        rt.sizeDelta = new Vector2(165f, 26f);
+
+        // Configure Image
+        Sprite circleSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Samples/XR Interaction Toolkit/3.5.0/Starter Assets/DemoAssets/Sprites/Circle_60x60_Horizontal.png");
+        Image img = btnGo.GetComponent<Image>();
+        if (circleSprite != null)
+        {
+            img.sprite = circleSprite;
+            img.type = Image.Type.Simple;
+        }
+        img.color = new Color(0.12f, 0.16f, 0.23f, 0.95f);
+        img.raycastTarget = true;
+        img.raycastPadding = new Vector4(-10f, -10f, -10f, -10f); // Generous hit padding for easy VR clicks
+
+        Outline outline = btnGo.GetComponent<Outline>() ?? btnGo.AddComponent<Outline>();
+        outline.effectColor = new Color(0.2f, 0.8f, 0.6f, 0.5f);
+        outline.effectDistance = new Vector2(1f, -1f);
+        outline.enabled = true;
+
+        Button btn = btnGo.GetComponent<Button>();
+        btn.targetGraphic = img;
+        var colors = btn.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(0.25f, 0.35f, 0.48f, 1f);
+        colors.pressedColor = new Color(0.08f, 0.11f, 0.16f, 1f);
+        colors.selectedColor = new Color(0.25f, 0.35f, 0.48f, 1f);
+        colors.colorMultiplier = 1f;
+        colors.fadeDuration = 0.1f;
+        btn.colors = colors;
+
+        // Wire persistent onClick to VectorContextDisplay.OnLockButtonClicked
+        for (int i = btn.onClick.GetPersistentEventCount() - 1; i >= 0; i--)
+        {
+            UnityEventTools.RemovePersistentListener(btn.onClick, i);
+        }
+        UnityEventTools.AddVoidPersistentListener(btn.onClick, display.OnLockButtonClicked);
+
+        // Configure child Text (TMP)
+        Transform existingText = btnGo.transform.Find("Text (TMP)");
+        GameObject textGo;
+        if (existingText != null)
+        {
+            textGo = existingText.gameObject;
+        }
+        else
+        {
+            textGo = new GameObject("Text (TMP)", typeof(RectTransform), typeof(TextMeshProUGUI));
+            textGo.transform.SetParent(btnGo.transform, false);
+        }
+
+        RectTransform textRt = textGo.GetComponent<RectTransform>();
+        textRt.anchorMin = Vector2.zero;
+        textRt.anchorMax = Vector2.one;
+        textRt.offsetMin = new Vector2(8f, 0f);
+        textRt.offsetMax = new Vector2(-8f, 0f);
+
+        TextMeshProUGUI tmp = textGo.GetComponent<TextMeshProUGUI>();
+        tmp.text = "<b>Status:</b>  <color=#34D399>Unlocked</color>";
+        tmp.fontSize = 12;
+        tmp.fontStyle = FontStyles.Normal;
+        tmp.alignment = TextAlignmentOptions.MidlineLeft;
+        tmp.color = Color.white;
+        tmp.raycastTarget = false; // Never block raycast!
+
+        display.lockButton = btn;
+        display.lockButtonText = tmp;
+
+        // Offset bodyText rect slightly to fit cleanly below the Lock Button
+        Transform bodyTrans = panel.Find("BodyText");
+        if (bodyTrans != null)
+        {
+            RectTransform bodyRt = bodyTrans.GetComponent<RectTransform>();
+            if (bodyRt != null)
+            {
+                bodyRt.anchoredPosition = new Vector2(0f, -32f);
+                bodyRt.sizeDelta = new Vector2(-20f, -74f);
+            }
+            TextMeshProUGUI bodyTmp = bodyTrans.GetComponent<TextMeshProUGUI>();
+            if (bodyTmp != null) bodyTmp.raycastTarget = false;
+        }
+
+        Transform titleTrans = panel.Find("TitleText");
+        if (titleTrans != null)
+        {
+            TextMeshProUGUI titleTmp = titleTrans.GetComponent<TextMeshProUGUI>();
+            if (titleTmp != null) titleTmp.raycastTarget = false;
+        }
+
+        EditorUtility.SetDirty(btnGo);
+        EditorUtility.SetDirty(display);
     }
 
     private static void CreateOrUpdateCloseButton(GameObject canvasGo, VectorContextDisplay display)
@@ -160,21 +321,38 @@ public static class VectorContextUIBuilder
         rt.anchorMax = new Vector2(1f, 1f);
         rt.pivot = new Vector2(1f, 1f);
         rt.anchoredPosition = new Vector2(-6f, -6f);
-        rt.sizeDelta = new Vector2(24f, 24f);
+        rt.sizeDelta = new Vector2(38f, 38f);
 
-        // Configure Image (dark translucent pill)
+        // Load circular button sprite from XRI DemoAssets
+        Sprite circleSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Samples/XR Interaction Toolkit/3.5.0/Starter Assets/DemoAssets/Sprites/Circle_60x60_Horizontal.png");
+
+        // Configure Image (circular badge with generous raycast hit padding for VR)
         Image img = btnGo.GetComponent<Image>();
-        img.color = new Color(0.18f, 0.2f, 0.25f, 0.85f);
+        if (circleSprite != null)
+        {
+            img.sprite = circleSprite;
+            img.type = Image.Type.Simple;
+        }
+        img.color = new Color(0.24f, 0.27f, 0.35f, 0.95f);
         img.raycastTarget = true;
+        img.raycastPadding = new Vector4(-10f, -10f, -10f, -10f); // Expands clickable hit zone for easy XR ray targeting
+
+        // Add crisp border outline so it pops off the background like a 3D button
+        Outline outline = btnGo.GetComponent<Outline>() ?? btnGo.AddComponent<Outline>();
+        outline.effectColor = new Color(1f, 1f, 1f, 0.4f);
+        outline.effectDistance = new Vector2(1f, -1f);
+        outline.enabled = true;
 
         // Configure Button colors (soft red hover in VR)
         Button btn = btnGo.GetComponent<Button>();
         btn.targetGraphic = img;
         var colors = btn.colors;
         colors.normalColor = Color.white;
-        colors.highlightedColor = new Color(0.95f, 0.35f, 0.35f, 1f);
-        colors.pressedColor = new Color(0.75f, 0.15f, 0.15f, 1f);
-        colors.selectedColor = new Color(0.95f, 0.35f, 0.35f, 1f);
+        colors.highlightedColor = new Color(0.95f, 0.32f, 0.32f, 1f);
+        colors.pressedColor = new Color(0.70f, 0.12f, 0.12f, 1f);
+        colors.selectedColor = new Color(0.95f, 0.32f, 0.32f, 1f);
+        colors.colorMultiplier = 1f;
+        colors.fadeDuration = 0.1f;
         btn.colors = colors;
 
         // Wire persistent onClick to VectorContextDisplay.OnCloseButtonClicked
@@ -205,10 +383,10 @@ public static class VectorContextUIBuilder
 
         TextMeshProUGUI tmp = textGo.GetComponent<TextMeshProUGUI>();
         tmp.text = "X";
-        tmp.fontSize = 14;
+        tmp.fontSize = 20;
         tmp.fontStyle = FontStyles.Bold;
         tmp.alignment = TextAlignmentOptions.Center;
-        tmp.color = new Color(0.9f, 0.9f, 0.9f, 1f);
+        tmp.color = Color.white;
         tmp.raycastTarget = false; // The button's Image handles the raycast
 
         display.closeButton = btn;
