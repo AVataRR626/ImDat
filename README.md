@@ -151,7 +151,100 @@ World-space, billboarded UI cards floating beside vectors and operations. Displa
 
 The MathVR domain reifies abstract linear algebra into tangible, interactive 3D spatial computational objects. The domain model below formally defines the entities, value objects, aggregates, relationships, state transitions, and business invariants governing the system.
 
-## 6.1 Strategic Design & Bounded Contexts
+## 6.1 Slide-Ready Architecture Diagrams (Presentation Overviews)
+
+For slide decks, reports, or thesis defense presentations, two diagram formats are provided below:
+- **Option 1: 4-Tier Layered Architecture** (Ideal for vertical or full-slide system architecture overviews).
+- **Option 2: 3-Stage Pipeline / Dataflow** (Ideal for widescreen 16:9 slides, process workflows, or side-by-side presentation columns).
+
+### Option 1: 4-Tier Layered Architecture (System Overview)
+
+```mermaid
+flowchart TD
+    subgraph L1["1. Interaction Layer (VR Input)"]
+        XR["XR Hands & Direct Grab (Quest 3)"]
+        Ray["XR Ray Interactor (Distance Select)"]
+        Poke["Table PokeButton (Haptic Tool Switcher)"]
+    end
+
+    subgraph L2["2. Tooling & Spatial Layer"]
+        Hammer["MultiTool Hammer (Clone | Swap | Lock | Separate | Colour | Delete)"]
+        Grid["SnapGridManager (Discrete 3D Lattice)"]
+        ContextUI["Diegetic Context Cards (3D Billboard UI)"]
+    end
+
+    subgraph L3["3. Mathematical Engine (Core Domain)"]
+        BaseVec["Base Vectors (Vector3WorldBase)"]
+        Ops["Operation Blocks (Add | Sub | Cross | Proj | PlelPip)"]
+        Relays["Reactive Data Relays (Vector3Relay)"]
+        Mirrors["Mirror / Resultant Vectors"]
+    end
+
+    subgraph L4["4. Presentation & Sensory Feedback"]
+        Render["3D Vector Geometry & Guidelines"]
+        TMP["Live TMP Coordinates & Formulas"]
+        Haptics["Controller Haptics & Visual Glows"]
+    end
+
+    XR --> BaseVec
+    XR --> Hammer
+    Poke --> Hammer
+    Ray --> ContextUI
+    Hammer --> BaseVec
+    Hammer --> Ops
+    ContextUI --> BaseVec
+    ContextUI --> Ops
+    Grid -.-> BaseVec
+    Grid -.-> Ops
+    BaseVec -->|Merged as Operands| Ops
+    Ops --> Relays
+    Relays --> Mirrors
+    BaseVec --> Render
+    Ops --> Render
+    Ops --> TMP
+    BaseVec --> TMP
+    Hammer --> Haptics
+    Poke --> Haptics
+```
+
+### Option 2: 3-Stage Pipeline (Compact Widescreen Flow)
+
+```mermaid
+flowchart LR
+    subgraph S1["1. Physical Interaction"]
+        User["VR Hands / Ray"]
+        PokeBtn["PokeButton Switch"]
+        MultiHammer["MultiTool Hammer"]
+    end
+
+    subgraph S2["2. Mathematical Engine"]
+        Base["Base Vectors (A, B)"]
+        OpBlock["Operation Block (A × B, A + B)"]
+        RelayPipe["Reactive Value Relays"]
+    end
+
+    subgraph S3["3. Feedback & Outputs"]
+        MirrorVec["Mirror / Resultant Vectors"]
+        Guides["3D Guidelines & Geometry"]
+        Card["Diegetic Context Cards"]
+    end
+
+    User -->|Direct Grab / Move| Base
+    User -->|Strikes with| MultiHammer
+    PokeBtn -->|Cycles 6 Modes| MultiHammer
+    MultiHammer -->|Modifies State| Base
+    MultiHammer -->|Modifies State| OpBlock
+    Base -->|Merged into Trigger| OpBlock
+    OpBlock --> RelayPipe
+    RelayPipe --> MirrorVec
+    OpBlock --> Guides
+    OpBlock --> Card
+    Base --> Card
+```
+
+---
+
+## 6.2 Strategic Design & Bounded Contexts
 
 MathVR is structured across four primary bounded contexts:
 
@@ -185,7 +278,7 @@ MathVR is structured across four primary bounded contexts:
 
 ---
 
-## 6.2 Domain Model Class Diagram
+## 6.3 Domain Model Class Diagram
 
 The following UML class diagram depicts the core domain entities, their attributes, methods, and structural associations:
 
@@ -350,7 +443,7 @@ classDiagram
 
 ---
 
-## 6.3 Aggregates and Domain Boundaries
+## 6.4 Aggregates and Domain Boundaries
 
 ### 1. Vector Aggregate
 - **Aggregate Root**: `Vector3WorldBase`
@@ -391,9 +484,9 @@ classDiagram
 
 ---
 
-## 6.4 State Machines & Lifecycle Dynamics
+## 6.5 State Machines & Lifecycle Dynamics
 
-### 6.4.1 Vector & Mirror Lifecycle
+### 6.5.1 Vector & Mirror Lifecycle
 
 The lifecycle of a vector follows a state transition path from instantiation to operation merging, mirror generation, and lock decoupling:
 
@@ -444,7 +537,7 @@ stateDiagram-v2
 
 ---
 
-### 6.4.2 MultiTool Hammer Mode Cycling
+### 6.5.2 MultiTool Hammer Mode Cycling
 
 The `MultiToolHammer` cycles deterministically across six states. The transition is triggered either by a controller trigger squeeze or by physical interaction with the `HammerModePokeButton`:
 
@@ -462,7 +555,7 @@ stateDiagram-v2
 
 ---
 
-### 6.4.3 Reactive Value Propagation Sequence
+### 6.5.3 Reactive Value Propagation Sequence
 
 When a player moves a base vector in VR, changes cascade reactively through operations and dependent mirrors:
 
@@ -492,7 +585,7 @@ sequenceDiagram
 
 ---
 
-## 6.5 Ubiquitous Language & Domain Glossary
+## 6.6 Ubiquitous Language & Domain Glossary
 
 | Term | Domain Definition |
 | :--- | :--- |
@@ -510,7 +603,7 @@ sequenceDiagram
 
 ---
 
-## 6.6 Domain Invariants & Business Logic Rules
+## 6.7 Domain Invariants & Business Logic Rules
 
 1. **Operand Cardinality Invariant**:
    - Binary operations (`Add`, `Sub`, `Cross`, `Proj`) require exactly 2 operands to evaluate and display a resultant vector.
