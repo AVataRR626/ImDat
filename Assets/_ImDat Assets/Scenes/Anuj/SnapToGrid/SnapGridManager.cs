@@ -15,13 +15,17 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 /// </summary>
 public class SnapGridManager : MonoBehaviour
 {
+    public static SnapGridManager Instance { get; private set; }
+    public static float CurrentGridSize => Instance != null ? Instance.gridSize : 0.10f;
+    public static bool GlobalSnapEnabled => Instance == null || Instance.snapEnabled;
+
     [SerializeField] private bool _snapEnabled = true;
     public bool snapEnabled
     {
         get => _snapEnabled;
         set { _snapEnabled = value; ApplySnapToggle(); }
     }
-    public float gridSize = 1f;
+    public float gridSize = 0.10f;
 
     [Tooltip("Fixed size of each wireframe snap cube (representing vector bases and operations). The padding/gap between cubes changes with gridSize.")]
     [Range(0.02f, 0.2f)]
@@ -35,13 +39,22 @@ public class SnapGridManager : MonoBehaviour
 
     void Awake()
     {
+        if (Instance == null) Instance = this;
+
         // Enforce the 0.02 - 0.2 range (default 0.05m) if an outdated/uninitialized serialized value is present
         if (cubeSize > 0.2f || cubeSize < 0.02f)
             cubeSize = 0.05f;
     }
 
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
     void Start()
     {
+        if (Instance == null) Instance = this;
+
         if (cubeSize > 0.2f || cubeSize < 0.02f)
             cubeSize = 0.05f;
 
@@ -52,7 +65,7 @@ public class SnapGridManager : MonoBehaviour
             RegisterInteractable(interactable);
 
         ApplySnapToggle();
-        Debug.Log($"[SnapGridManager] Registered {all.Length} interactable(s). Snap={_snapEnabled}, GridSize={gridSize}, CubeSize={cubeSize}");
+        Debug.Log($"[SnapGridManager] Registered {_visualisers.Count} snappable interactable(s). Snap={_snapEnabled}, GridSize={gridSize}, CubeSize={cubeSize}");
     }
 
     void OnValidate()
@@ -99,25 +112,59 @@ public class SnapGridManager : MonoBehaviour
         Debug.Log($"[SnapGridManager] Cube size → {cubeSize}");
     }
 
+    /// <summary>
+    /// Checks whether an interactable is eligible for grid snapping.
+    /// Excludes vector heads/targets so value manipulation is never snapped.
+    /// </summary>
+    public static bool IsSnappableInteractable(XRGrabInteractable interactable)
+    {
+        if (interactable == null) return false;
+
+        string n = interactable.gameObject.name;
+        // Strictly exclude vector head / target / line interactables
+        if (n.IndexOf("Head", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+            n.IndexOf("Target", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+            n.IndexOf("Line", System.StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
     /// <summary>Call this for XRGrabInteractables spawned at runtime (e.g. clones).</summary>
     public void RegisterInteractable(XRGrabInteractable interactable)
     {
+        if (interactable == null) return;
+        if (!IsSnappableInteractable(interactable)) return;
+
+        interactable.selectExited.RemoveListener(OnDeselected);
         interactable.selectExited.AddListener(OnDeselected);
 
+        // Attach MovementGridVisualiser if not present
         var vis = interactable.GetComponent<MovementGridVisualiser>()
                ?? interactable.gameObject.AddComponent<MovementGridVisualiser>();
         vis.gridSize   = gridSize;
         vis.cubeSize   = cubeSize;
         vis.cellRadius = gridCellRadius;
-        vis.enabled    = _snapEnabled;
+        vis.enabled    = _snapEnabled && VectorContextDisplay.IsSnapEnabledForGameObject(interactable.gameObject);
         if (!_visualisers.Contains(vis)) _visualisers.Add(vis);
+
+        // Attach and link live GridSnapGrabTransformer
+        var transformer = interactable.GetComponent<GridSnapGrabTransformer>()
+                       ?? interactable.gameObject.AddComponent<GridSnapGrabTransformer>();
+        interactable.AddSingleGrabTransformer(transformer);
+        interactable.AddMultipleGrabTransformer(transformer);
     }
 
     void ApplySnapToggle()
     {
         if (tableGrid != null) tableGrid.enabled = _snapEnabled;
         foreach (var vis in _visualisers)
-            if (vis != null) vis.enabled = _snapEnabled;
+        {
+            if (vis != null)
+                vis.enabled = _snapEnabled && VectorContextDisplay.IsSnapEnabledForGameObject(vis.gameObject);
+        }
     }
 
     void OnDeselected(SelectExitEventArgs args)
@@ -130,14 +177,37 @@ public class SnapGridManager : MonoBehaviour
     {
         yield return null;   // release object
 
-        if (!_snapEnabled || gridSize == 0f) yield break;
+        if (t == null) yield break;
+        if (!_snapEnabled || gridSize <= 0.0001f) yield break;
 
-        Vector3 snapPos = t.localPosition;
-        snapPos.x = Mathf.Round(snapPos.x / gridSize) * gridSize;
-        snapPos.y = Mathf.Round(snapPos.y / gridSize) * gridSize;
-        snapPos.z = Mathf.Round(snapPos.z / gridSize) * gridSize;
+        // Check if per-object snap was disabled in Context UI
+        if (!VectorContextDisplay.IsSnapEnabledForGameObject(t.gameObject))
+            yield break;
 
-        t.localPosition = snapPos;
+        // If BaseVectorGridSnap is present on this object or parent, let it handle snapping with its dedicated grid
+        if (t.GetComponent<BaseVectorGridSnap>() != null || t.GetComponentInParent<BaseVectorGridSnap>() != null)
+            yield break;
+
+        Vector3 snapPos;
+        if (t.parent != null)
+        {
+            Vector3 localPos = t.localPosition;
+            localPos.x = Mathf.Round(localPos.x / gridSize) * gridSize;
+            localPos.y = Mathf.Round(localPos.y / gridSize) * gridSize;
+            localPos.z = Mathf.Round(localPos.z / gridSize) * gridSize;
+            t.localPosition = localPos;
+            snapPos = localPos;
+        }
+        else
+        {
+            Vector3 worldPos = t.position;
+            worldPos.x = Mathf.Round(worldPos.x / gridSize) * gridSize;
+            worldPos.y = Mathf.Round(worldPos.y / gridSize) * gridSize;
+            worldPos.z = Mathf.Round(worldPos.z / gridSize) * gridSize;
+            t.position = worldPos;
+            snapPos = worldPos;
+        }
+
         if (t.localRotation != Quaternion.identity)
             t.localRotation = Quaternion.identity;
 
@@ -146,3 +216,4 @@ public class SnapGridManager : MonoBehaviour
         _levelManager?.CheckWin(t);
     }
 }
+

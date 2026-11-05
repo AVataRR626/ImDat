@@ -51,9 +51,24 @@ public class CloneOnCollide : MonoBehaviour
         Vector3 offset = new Vector3(0.1f, 0f, 0f); // 10 cm offset so clone isn't on top
         Vector3WorldBase newClone = Object.Instantiate(op.clonePrefab, spawnAt.position + offset, Quaternion.identity);
         newClone.referenceValue = op.result;
+        if (newClone.value != null && op.result != null)
+        {
+            newClone.value.value = op.result.value;
+        }
+
+        if (op.transform.parent != null)
+        {
+            newClone.transform.SetParent(op.transform.parent, true);
+        }
+
+        string expr = VectorContextDisplay.GetOperationMergedTitle(op);
+        string mirrorName = $"{expr} Mirror";
+        newClone.gameObject.name = mirrorName;
+        VectorContextDisplay.SetMirrorVectorName(newClone, mirrorName);
+        VectorContextDisplay.EnsureContextDisplayFor(newClone);
 
         _cooldown = CooldownDuration;
-        Debug.Log($"[CloneOnCollide] Cloned op: {op.name}");
+        Debug.Log($"[CloneOnCollide] Cloned op: {op.name} -> {mirrorName}");
     }
 
     private void TryCloneBase(Vector3WorldBase wb)
@@ -68,8 +83,29 @@ public class CloneOnCollide : MonoBehaviour
         Vector3 offset = new Vector3(0.1f, 0f, 0f);
         Vector3WorldBase newClone = Object.Instantiate(wb.clonePrefab, spawnAt.position + offset, Quaternion.identity);
         newClone.referenceValue = wb.value;
+        if (newClone.value != null && wb.value != null)
+        {
+            newClone.value.value = wb.value.value;
+        }
+
+        if (wb.transform.parent != null)
+        {
+            newClone.transform.SetParent(wb.transform.parent, true);
+        }
+
+        if (newClone.myHandle != null && wb.myHandle != null && wb.myHandle.transform.parent != null)
+        {
+            newClone.myHandle.transform.parent = wb.myHandle.transform.parent;
+        }
+
+        string srcName = VectorContextDisplay.GetBaseVectorDisplayName(wb);
+        string tag = VectorContextDisplay.ExtractVectorTag(srcName);
+        string mirrorDisplayName = $"Base Mirror {tag}";
+        newClone.gameObject.name = mirrorDisplayName;
+        VectorContextDisplay.SetMirrorVectorName(newClone, mirrorDisplayName);
+        VectorContextDisplay.EnsureContextDisplayFor(newClone, wb);
 
         _cooldown = CooldownDuration;
-        Debug.Log($"[CloneOnCollide] Cloned base: {wb.name}");
+        Debug.Log($"[CloneOnCollide] Cloned base: {wb.name} -> {mirrorDisplayName}");
     }
 }

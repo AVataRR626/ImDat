@@ -50,6 +50,25 @@ public class HammerLock : MonoBehaviour
         return wb != null && _lockedVectors.Contains(wb);
     }
 
+    public static bool HasSavedRef(Vector3WorldBase wb)
+    {
+        return wb != null && _savedRefs.ContainsKey(wb);
+    }
+
+    public static Vector3Relay GetSavedRef(Vector3WorldBase wb)
+    {
+        if (wb != null && _savedRefs.TryGetValue(wb, out Vector3Relay r))
+            return r;
+        return null;
+    }
+
+    public static void CleanupVector(Vector3WorldBase wb)
+    {
+        if (wb == null) return;
+        _lockedVectors.Remove(wb);
+        _savedRefs.Remove(wb);
+    }
+
     public static void SetVectorLocked(Vector3WorldBase wb, bool locked)
     {
         if (wb == null) return;
@@ -89,10 +108,18 @@ public class HammerLock : MonoBehaviour
         Transform child = wb.transform.Find(childName);
         if (child == null) return;
 
-        Collider col = child.GetComponent<Collider>();
-        if (col != null) col.enabled = enabled;
-
         var grab = child.GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
-        if (grab != null) grab.enabled = enabled;
+        if (grab != null)
+        {
+            grab.enabled = enabled;
+        }
+
+        // Only disable collider if there is no simple interactable for hover/context menus
+        var simple = child.GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRSimpleInteractable>();
+        if (simple == null)
+        {
+            Collider col = child.GetComponent<Collider>();
+            if (col != null) col.enabled = enabled;
+        }
     }
 }

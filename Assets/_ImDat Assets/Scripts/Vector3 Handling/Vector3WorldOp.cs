@@ -151,6 +151,13 @@ public class Vector3WorldOp : MonoBehaviour
                         baseDisplay.CloseForMerge();
                     }
 
+                    // Immediately refresh operation context UI so merged title (e.g. A + B) displays
+                    VectorContextDisplay opDisplay = GetComponentInChildren<VectorContextDisplay>(true);
+                    if (opDisplay != null)
+                    {
+                        opDisplay.UpdateContextUI();
+                    }
+
                     IRelayReferencePoint rrp = wb.GetComponent<IRelayReferencePoint>();
 
                     //---- Handle Operations ----
@@ -276,10 +283,28 @@ public class Vector3WorldOp : MonoBehaviour
 
     public void SpawnClone()
     {
-        if (operands.Count == 2 && cloneAllow && spawnClock <= 0)
+        int required = (operation == Operation.PlelPip) ? 3 : 2;
+        if (operands.Count >= required && cloneAllow && spawnClock <= 0)
         {
-            Vector3WorldBase newClone = Instantiate(clonePrefab, clonePoint.position, Quaternion.identity);
+            Transform spawnAt = clonePoint != null ? clonePoint : transform;
+            Vector3WorldBase newClone = Instantiate(clonePrefab, spawnAt.position, Quaternion.identity);
             newClone.referenceValue = result;
+            if (newClone.value != null && result != null)
+            {
+                newClone.value.value = result.value;
+            }
+
+            if (transform.parent != null)
+            {
+                newClone.transform.SetParent(transform.parent, true);
+            }
+
+            string expr = VectorContextDisplay.GetOperationMergedTitle(this);
+            string mirrorName = $"{expr} Mirror";
+            newClone.gameObject.name = mirrorName;
+            VectorContextDisplay.SetMirrorVectorName(newClone, mirrorName);
+            VectorContextDisplay.EnsureContextDisplayFor(newClone);
+
             spawnClock = 0.5f;
         }
     }
@@ -306,6 +331,27 @@ public class Vector3WorldOp : MonoBehaviour
             if(operation == Operation.Proj)
             {
                 SyncGuidelines_Proj();
+            }
+
+            // Immediately update operation context UI so merged title reflects swapped operands (e.g. B + A)
+            VectorContextDisplay opDisplay = GetComponentInChildren<VectorContextDisplay>(true);
+            if (opDisplay != null)
+            {
+                opDisplay.UpdateContextUI();
+            }
+
+            // Update any spawned mirror objects referencing this op's result
+            var allBases = Object.FindObjectsByType<Vector3WorldBase>(FindObjectsSortMode.None);
+            foreach (var b in allBases)
+            {
+                if (b != null && b.referenceValue == result)
+                {
+                    VectorContextDisplay bDisplay = b.GetComponentInChildren<VectorContextDisplay>(true);
+                    if (bDisplay != null)
+                    {
+                        bDisplay.UpdateContextUI();
+                    }
+                }
             }
         }
 

@@ -179,6 +179,26 @@ PrefabInstance:
       propertyPath: m_Positions.Array.data[1].z
       value: 0.2644
       objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: 63d440b4c1c975b4fb373d8fb69ed626, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.015
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: 63d440b4c1c975b4fb373d8fb69ed626, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.015
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: 63d440b4c1c975b4fb373d8fb69ed626, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.015
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: 63d440b4c1c975b4fb373d8fb69ed626, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 3.5500002
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: 63d440b4c1c975b4fb373d8fb69ed626, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 1.0000002
+      objectReference: {fileID: 0}
     - target: {fileID: 3841557228153725725, guid: 63d440b4c1c975b4fb373d8fb69ed626, type: 3}
       propertyPath: m_Name
       value: Vector3 World Op Sub

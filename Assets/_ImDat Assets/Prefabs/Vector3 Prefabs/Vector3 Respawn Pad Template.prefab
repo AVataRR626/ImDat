@@ -278,6 +278,26 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: cc600c863ebd2024ba29168bef3329d6, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.015
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: cc600c863ebd2024ba29168bef3329d6, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.015
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: cc600c863ebd2024ba29168bef3329d6, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.015
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: cc600c863ebd2024ba29168bef3329d6, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 3.5500002
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: cc600c863ebd2024ba29168bef3329d6, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 1.0000002
+      objectReference: {fileID: 0}
     - target: {fileID: 4776190769563723214, guid: cc600c863ebd2024ba29168bef3329d6, type: 3}
       propertyPath: m_Name
       value: Vector3 World Base

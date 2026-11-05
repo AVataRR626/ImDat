@@ -8,6 +8,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 3331612445579807744}
     m_Modifications:
+    - target: {fileID: 1895146222492432868, guid: ba4dbffb0b058bd44a449bbcf970dc81, type: 3}
+      propertyPath: snapButton
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1895146222492432868, guid: ba4dbffb0b058bd44a449bbcf970dc81, type: 3}
+      propertyPath: snapButtonText
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 1980514376277540347, guid: ba4dbffb0b058bd44a449bbcf970dc81, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -19,6 +27,26 @@ PrefabInstance:
     - target: {fileID: 1980514376277540347, guid: ba4dbffb0b058bd44a449bbcf970dc81, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: ba4dbffb0b058bd44a449bbcf970dc81, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.015
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: ba4dbffb0b058bd44a449bbcf970dc81, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.015
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: ba4dbffb0b058bd44a449bbcf970dc81, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.015
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: ba4dbffb0b058bd44a449bbcf970dc81, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 3.5500002
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: ba4dbffb0b058bd44a449bbcf970dc81, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 1.0000002
       objectReference: {fileID: 0}
     - target: {fileID: 4711731755663997328, guid: ba4dbffb0b058bd44a449bbcf970dc81, type: 3}
       propertyPath: m_Positions.Array.data[0].x
@@ -90,7 +118,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 4601574071461797122, guid: ba4dbffb0b058bd44a449bbcf970dc81, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ba4dbffb0b058bd44a449bbcf970dc81, type: 3}
 --- !u!1 &5372704283488565344 stripped

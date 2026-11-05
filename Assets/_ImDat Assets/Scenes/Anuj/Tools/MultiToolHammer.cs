@@ -67,27 +67,28 @@ public class MultiToolHammer : MonoBehaviour
     private static readonly HashSet<Vector3WorldBase> _lockedVectors = new();
     private static readonly Dictionary<Vector3WorldBase, Vector3Relay> _savedLockRefs = new();
 
-    // --- State Storage for Colour Mode ---
-    private static readonly Color[] _colourPalette = {
-        Color.red,
-        Color.green,
-        Color.blue,
-        Color.yellow,
-        Color.white,
-        Color.black
-    };
-    private static readonly Dictionary<Vector3WorldBase, int> _vectorColourIndices = new();
-    private static readonly Dictionary<Vector3WorldBase, (Color baseCol, Color emissionCol)> _originalVectorColours = new();
+    public static MultiToolHammer Instance { get; private set; }
+    public static event Action<HammerMode> OnAnyModeChanged;
+    public event Action<HammerMode> OnModeChanged;
 
     private void Awake()
     {
+        Instance = this;
         FindReferences();
     }
 
     private void Start()
     {
+        Instance = this;
         FindReferences();
         UpdateVisuals();
+        AutoHookPokeButton();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void OnEnable()
@@ -177,7 +178,29 @@ public class MultiToolHammer : MonoBehaviour
     {
         currentMode = newMode;
         UpdateVisuals();
+        OnModeChanged?.Invoke(newMode);
+        OnAnyModeChanged?.Invoke(newMode);
         Debug.Log($"[MultiToolHammer] Mode switched to: <b>{currentMode}</b>");
+    }
+
+    /// <summary>
+    /// Automatically detects a 'PokeButton' in the scene and ensures it controls this hammer.
+    /// </summary>
+    public void AutoHookPokeButton()
+    {
+        var pokeBtnGo = GameObject.Find("PokeButton");
+        if (pokeBtnGo != null)
+        {
+            var btnScript = pokeBtnGo.GetComponent<HammerModePokeButton>();
+            if (btnScript == null)
+            {
+                btnScript = pokeBtnGo.AddComponent<HammerModePokeButton>();
+            }
+            if (btnScript.targetHammer == null)
+            {
+                btnScript.targetHammer = this;
+            }
+        }
     }
 
     /// <summary>
@@ -231,7 +254,7 @@ public class MultiToolHammer : MonoBehaviour
         }
     }
 
-    private Color GetColorForMode(HammerMode mode)
+    public static Color GetColorForMode(HammerMode mode)
     {
         return mode switch
         {
@@ -245,7 +268,7 @@ public class MultiToolHammer : MonoBehaviour
         };
     }
 
-    private string GetTitleForMode(HammerMode mode)
+    public static string GetTitleForMode(HammerMode mode)
     {
         return mode switch
         {
@@ -352,39 +375,13 @@ public class MultiToolHammer : MonoBehaviour
     private void ExecuteSeparate(GameObject hitObject)
     {
         Vector3WorldOp op = hitObject.GetComponentInParent<Vector3WorldOp>();
-        if (op != null && op.operands.Count > 0)
+        if (op != null && op.operands != null && op.operands.Count > 0)
         {
-            Debug.Log($"[MultiToolHammer:Separate] Unmerging {op.operands.Count} vectors from '{op.name}'");
-
-            Vector3[] offsets = {
-                Vector3.left * separateOffsetDistance,
-                Vector3.right * separateOffsetDistance,
-                Vector3.up * separateOffsetDistance
-            };
-
-            for (int i = 0; i < op.operands.Count; i++)
+            if (HammerUnmerge.SeparateVectors(op, separateOffsetDistance))
             {
-                Vector3WorldBase wb = op.operands[i];
-                if (wb == null) continue;
-
-                Collider col = wb.GetComponent<Collider>();
-                if (col != null) col.enabled = true;
-
-                if (wb.myHandle != null)
-                {
-                    wb.myHandle.SetActive(true);
-                    Vector3 offset = i < offsets.Length ? offsets[i] : (Vector3.forward * separateOffsetDistance);
-                    wb.myHandle.transform.position = op.transform.position + offset;
-                }
-
-                if (wb.myRenderer != null)
-                    wb.myRenderer.enabled = true;
-
-                wb.myOperation = null;
+                _cooldown = cooldownDuration;
+                Debug.Log($"[MultiToolHammer:Separate] Unmerged {op.name}");
             }
-
-            op.operands.Clear();
-            _cooldown = cooldownDuration;
         }
     }
 
@@ -393,52 +390,9 @@ public class MultiToolHammer : MonoBehaviour
         Vector3WorldBase wb = FindVectorBase(hitObject);
         if (wb == null) return;
 
-        Transform graphics = wb.transform.Find("Graphics");
-        if (graphics == null) return;
-
-        Renderer rend = graphics.GetComponent<Renderer>();
-        if (rend == null) return;
-
-        Material mat = rend.material;
-
-        // Cache original colors on first hit
-        if (!_originalVectorColours.ContainsKey(wb))
-        {
-            Color origBase = Color.white;
-            Color origEmission = Color.black;
-
-            if (mat.HasProperty("_BaseColor"))
-                origBase = mat.GetColor("_BaseColor");
-            else if (mat.HasProperty("_Color"))
-                origBase = mat.GetColor("_Color");
-
-            if (mat.HasProperty("_EmissionColor"))
-                origEmission = mat.GetColor("_EmissionColor");
-
-            _originalVectorColours[wb] = (origBase, origEmission);
-        }
-
-        int index = _vectorColourIndices.ContainsKey(wb) ? _vectorColourIndices[wb] : -1;
-        index = (index + 1) % (_colourPalette.Length + 1);
-        _vectorColourIndices[wb] = index;
-
-        if (index < _colourPalette.Length)
-        {
-            Color chosenColor = _colourPalette[index];
-            ApplyMatColor(mat, chosenColor);
-            Debug.Log($"[MultiToolHammer:Colour] Painted '{wb.name}' to index {index}");
-        }
-        else
-        {
-            // Restore original
-            var orig = _originalVectorColours[wb];
-            ApplyMatColor(mat, orig.baseCol);
-            if (mat.HasProperty("_EmissionColor"))
-                mat.SetColor("_EmissionColor", orig.emissionCol);
-            Debug.Log($"[MultiToolHammer:Colour] Restored original colour on '{wb.name}'");
-        }
-
+        string colName = HammerColour.CycleColour(wb, emissionIntensity);
         _cooldown = cooldownDuration;
+        Debug.Log($"[MultiToolHammer:Colour] Painted '{wb.name}' to {colName}");
     }
 
     private void ExecuteDelete(GameObject hitObject)
@@ -447,9 +401,13 @@ public class MultiToolHammer : MonoBehaviour
         Vector3WorldBase wb = FindVectorBase(hitObject);
         if (wb != null)
         {
+            string vName = VectorContextDisplay.GetBaseVectorDisplayName(wb);
+            VectorContextDisplay.RetireVectorName(vName);
+            VectorContextDisplay.RetireVectorName(wb.gameObject.name);
             wb.DelHammer();
+            wb.gameObject.name = $"{vName} (Deleted)";
             _cooldown = cooldownDuration;
-            Debug.Log($"[MultiToolHammer:Delete] Deleted Vector3WorldBase '{wb.name}'");
+            Debug.Log($"[MultiToolHammer:Delete] Deleted Vector3WorldBase '{vName}' (retired from session)");
             return;
         }
 
@@ -457,9 +415,12 @@ public class MultiToolHammer : MonoBehaviour
         Vector3WorldOp op = hitObject.GetComponentInParent<Vector3WorldOp>();
         if (op != null)
         {
+            string opName = op.gameObject.name;
+            VectorContextDisplay.RetireVectorName(opName);
             op.gameObject.SetActive(false);
+            op.gameObject.name = $"{opName} (Deleted)";
             _cooldown = cooldownDuration;
-            Debug.Log($"[MultiToolHammer:Delete] Deactivated Vector3WorldOp '{op.name}'");
+            Debug.Log($"[MultiToolHammer:Delete] Deactivated Vector3WorldOp '{opName}' (retired from session)");
             return;
         }
 

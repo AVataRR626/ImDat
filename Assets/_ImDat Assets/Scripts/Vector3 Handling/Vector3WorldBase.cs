@@ -28,6 +28,11 @@ public class Vector3WorldBase : MonoBehaviour
 
         if (value == null)
             value = GetComponent<Vector3Relay>();
+
+        if (referenceValue != null && GetComponentInChildren<VectorContextDisplay>(true) == null)
+        {
+            VectorContextDisplay.EnsureContextDisplayFor(this);
+        }
     }
 
     public void Update()
@@ -74,8 +79,31 @@ public class Vector3WorldBase : MonoBehaviour
     {
         if (spawnClock <= 0)
         { 
-            Vector3WorldBase newClone = Instantiate(clonePrefab, clonePoint.position, Quaternion.identity);
+            Transform spawnAt = clonePoint != null ? clonePoint : transform;
+            Vector3WorldBase newClone = Instantiate(clonePrefab, spawnAt.position, Quaternion.identity);
             newClone.referenceValue = value;
+            if (newClone.value != null && value != null)
+            {
+                newClone.value.value = value.value;
+            }
+
+            if (transform.parent != null)
+            {
+                newClone.transform.SetParent(transform.parent, true);
+            }
+
+            if (newClone.myHandle != null && myHandle != null && myHandle.transform.parent != null)
+            {
+                newClone.myHandle.transform.parent = myHandle.transform.parent;
+            }
+
+            string srcName = VectorContextDisplay.GetBaseVectorDisplayName(this);
+            string tag = VectorContextDisplay.ExtractVectorTag(srcName);
+            string mirrorName = $"Base Mirror {tag}";
+            newClone.gameObject.name = mirrorName;
+            VectorContextDisplay.SetMirrorVectorName(newClone, mirrorName);
+            VectorContextDisplay.EnsureContextDisplayFor(newClone, this);
+
             spawnClock = 0.5f;
         }
     }

@@ -151,6 +151,26 @@ PrefabInstance:
       propertyPath: m_Name
       value: Vector3 World Op Proj
       objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: 119d18cc9fb51ec4b8f700fc2803df8b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.015
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: 119d18cc9fb51ec4b8f700fc2803df8b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.015
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: 119d18cc9fb51ec4b8f700fc2803df8b, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.015
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: 119d18cc9fb51ec4b8f700fc2803df8b, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 3.5500002
+      objectReference: {fileID: 0}
+    - target: {fileID: 2652490054631315781, guid: 119d18cc9fb51ec4b8f700fc2803df8b, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 1.0000002
+      objectReference: {fileID: 0}
     - target: {fileID: 3738641677379127703, guid: 119d18cc9fb51ec4b8f700fc2803df8b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

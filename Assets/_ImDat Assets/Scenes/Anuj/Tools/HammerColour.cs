@@ -25,6 +25,8 @@ public class HammerColour : MonoBehaviour
     private static Dictionary<Vector3WorldBase, int> _colourIndex = new();
     private static Dictionary<Vector3WorldBase, (Color baseCol, Color emissionCol)> _originalColours = new();
 
+    public static System.Action<Vector3WorldBase, string> OnAnyColourChanged;
+
     void Update()
     {
         if (_cooldown > 0f) _cooldown -= Time.deltaTime;
@@ -54,16 +56,24 @@ public class HammerColour : MonoBehaviour
 
         if (wb == null) return;
 
-        // Find the Graphics child
+        CycleColour(wb, emissionIntensity);
+        _cooldown = CooldownDuration;
+        onColourChanged?.Invoke(wb);
+    }
+
+    public static string CycleColour(Vector3WorldBase wb, float emissionIntensity = 1f)
+    {
+        if (wb == null) return "Original";
+
         Transform graphics = wb.transform.Find("Graphics");
         if (graphics == null)
         {
             Debug.Log($"[HammerColour] No 'Graphics' child found on '{wb.name}'");
-            return;
+            return "Original";
         }
 
         Renderer rend = graphics.GetComponent<Renderer>();
-        if (rend == null) return;
+        if (rend == null) return "Original";
 
         Material mat = rend.material;
 
@@ -103,7 +113,7 @@ public class HammerColour : MonoBehaviour
                          paintColour == Color.white  ? "White"  :
                          paintColour == Color.black  ? "Black"  : paintColour.ToString();
 
-            ApplyColour(mat, paintColour);
+            ApplyColourToMat(mat, paintColour, emissionIntensity);
         }
         else
         {
@@ -112,21 +122,46 @@ public class HammerColour : MonoBehaviour
             paintColour = orig.baseCol;
             colourName = "Original";
 
-            ApplyColour(mat, orig.baseCol);
+            ApplyColourToMat(mat, orig.baseCol, emissionIntensity);
 
             // Restore original emission specifically
             if (mat.HasProperty("_EmissionColor"))
                 mat.SetColor("_EmissionColor", orig.emissionCol);
         }
 
-        _cooldown = CooldownDuration;
-        onColourChanged?.Invoke(wb);
-
+        OnAnyColourChanged?.Invoke(wb, colourName);
         Debug.Log($"[HammerColour] Painted '{wb.name}' → {colourName}");
+        return colourName;
     }
 
-    void ApplyColour(Material mat, Color colour)
+    public static string GetCurrentColourName(Vector3WorldBase wb)
     {
+        if (wb == null || !_colourIndex.TryGetValue(wb, out int index) || index < 0 || index >= _colours.Length)
+            return "Original";
+
+        Color c = _colours[index];
+        return c == Color.red    ? "Red"    :
+               c == Color.green  ? "Green"  :
+               c == Color.blue   ? "Blue"   :
+               c == Color.yellow ? "Yellow" :
+               c == Color.white  ? "White"  :
+               c == Color.black  ? "Black"  : c.ToString();
+    }
+
+    public static Color GetCurrentColour(Vector3WorldBase wb)
+    {
+        if (wb == null || !_colourIndex.TryGetValue(wb, out int index) || index < 0 || index >= _colours.Length)
+        {
+            if (wb != null && _originalColours.TryGetValue(wb, out var orig))
+                return orig.baseCol;
+            return Color.white;
+        }
+        return _colours[index];
+    }
+
+    public static void ApplyColourToMat(Material mat, Color colour, float emissionIntensity = 1f)
+    {
+        if (mat == null) return;
         if (mat.HasProperty("_BaseColor"))
             mat.SetColor("_BaseColor", colour);
         else if (mat.HasProperty("_Color"))

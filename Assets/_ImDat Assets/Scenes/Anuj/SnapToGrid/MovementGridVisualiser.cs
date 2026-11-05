@@ -25,7 +25,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 public class MovementGridVisualiser : MonoBehaviour
 {
     [Header("Grid Dimensions")]
-    public float gridSize   = 1f;
+    public float gridSize   = 0.10f;
 
     [Tooltip("Fixed size of the wireframe snap cubes (representing vector bases and operations). The padding/gap between cubes changes as grid size changes.")]
     [Range(0.02f, 0.2f)]
@@ -83,9 +83,24 @@ public class MovementGridVisualiser : MonoBehaviour
         DestroyGrid();
     }
 
+    public bool IsGridActive => _gridRoot != null;
+
+    public bool IsSnapAllowed()
+    {
+        if (SnapGridManager.Instance != null && !SnapGridManager.Instance.snapEnabled)
+            return false;
+        return VectorContextDisplay.IsSnapEnabledForGameObject(gameObject);
+    }
+
     void Update()
     {
         if (_gridRoot == null) return;
+
+        if (!IsSnapAllowed())
+        {
+            DestroyGrid();
+            return;
+        }
 
         // If gridSize or cubeSize was modified while grabbed (e.g. via UI slider), rebuild grid
         if (!Mathf.Approximately(_lastGridSize, gridSize) || !Mathf.Approximately(_lastCubeSize, cubeSize))
@@ -200,6 +215,7 @@ public class MovementGridVisualiser : MonoBehaviour
     void OnGrab(SelectEnterEventArgs args)
     {
         if (!enabled) return;
+        if (!IsSnapAllowed()) return;
         BuildGrid();
         StartCoroutine(HoldFeedbackLoop(args));
     }
@@ -386,13 +402,53 @@ public class MovementGridVisualiser : MonoBehaviour
         _activeCell = (int.MaxValue, int.MaxValue, int.MaxValue);
     }
 
-    Vector3 Snap(Vector3 pos)
+    /// <summary>
+    /// Snaps a position to the nearest grid step in world space.
+    /// </summary>
+    public Vector3 Snap(Vector3 pos)
     {
-        if (gridSize == 0f) return pos;
+        if (gridSize <= 0.0001f) return pos;
         return new Vector3(
             Mathf.Round(pos.x / gridSize) * gridSize,
             Mathf.Round(pos.y / gridSize) * gridSize,
             Mathf.Round(pos.z / gridSize) * gridSize);
+    }
+
+    /// <summary>
+    /// Computes the exact world-space position of the wireframe snap cube (the visual "show position")
+    /// that corresponds to the given world position.
+    /// Perfectly mirrors the grid visualizer's active cell and recentering logic,
+    /// guaranteeing the physical cube snaps exactly inside the yellow wireframe cube.
+    /// </summary>
+    public Vector3 GetSnapPositionFor(Vector3 worldPos)
+    {
+        if (_gridRoot == null || gridSize <= 0.0001f)
+            return Snap(worldPos);
+
+        Vector3 localPos = _gridRoot.transform.InverseTransformPoint(worldPos);
+        int xi = Mathf.RoundToInt(localPos.x / gridSize);
+        int yi = Mathf.RoundToInt(localPos.y / gridSize);
+        int zi = Mathf.RoundToInt(localPos.z / gridSize);
+
+        int mr = Mathf.Max(0, markerRadius);
+
+        // If beyond marker radius, recenter root like in Update()
+        if (Mathf.Abs(xi) > mr || Mathf.Abs(yi) > mr || Mathf.Abs(zi) > mr)
+        {
+            _gridRoot.transform.position = Snap(worldPos);
+            _activeCell = (int.MaxValue, int.MaxValue, int.MaxValue);
+
+            localPos = _gridRoot.transform.InverseTransformPoint(worldPos);
+            xi = Mathf.RoundToInt(localPos.x / gridSize);
+            yi = Mathf.RoundToInt(localPos.y / gridSize);
+            zi = Mathf.RoundToInt(localPos.z / gridSize);
+        }
+
+        xi = Mathf.Clamp(xi, -mr, mr);
+        yi = Mathf.Clamp(yi, -mr, mr);
+        zi = Mathf.Clamp(zi, -mr, mr);
+
+        return _gridRoot.transform.TransformPoint(new Vector3(xi, yi, zi) * gridSize);
     }
 
     static Color Fade(Color c, float alpha) => new Color(c.r, c.g, c.b, alpha);
