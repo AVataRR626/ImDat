@@ -1257,6 +1257,11 @@ public class VectorContextDisplay : MonoBehaviour, IPointerEnterHandler, IPointe
             return;
         }
 
+        if (_isSleepingForHeadManipulation)
+        {
+            return;
+        }
+
         // If the user closed it with 'X', hovering will NOT bring it back — only grabbing will.
         if (wasClosedByUser)
         {
@@ -1351,6 +1356,7 @@ public class VectorContextDisplay : MonoBehaviour, IPointerEnterHandler, IPointe
     /// Grabbing pins the UI open. If the UI is already open and pinned, grabbing leaves it pinned.
     /// When another object is pinned, any previously pinned context UI is closed.
     /// If the vector is merged into an operand, UI remains permanently closed.
+    /// If manipulating the vector head, sleeps the context menu instead.
     /// </summary>
     public void OnSelectEntered()
     {
@@ -1358,6 +1364,18 @@ public class VectorContextDisplay : MonoBehaviour, IPointerEnterHandler, IPointe
 
         // If merged into an operand, UI must remain permanently closed
         if (IsMergedBase())
+        {
+            return;
+        }
+
+        // If the vector head is being manipulated, sleep instead of showing/pinning!
+        if (IsAnyVectorHeadSelected())
+        {
+            SleepForHeadManipulation();
+            return;
+        }
+
+        if (_isSleepingForHeadManipulation)
         {
             return;
         }
@@ -1379,6 +1397,17 @@ public class VectorContextDisplay : MonoBehaviour, IPointerEnterHandler, IPointe
         UpdateCanvasSortingOrder();
         Show();
         Debug.Log($"[VectorContextDisplay] Grabbed '{transform.parent?.name}' -> Brought UI back (Pinned)");
+    }
+
+    /// <summary>
+    /// Connect to XRGrabInteractable's "Select Exited" (drop/release).
+    /// </summary>
+    public void OnSelectExited()
+    {
+        if (_isSleepingForHeadManipulation && !IsAnyVectorHeadSelected())
+        {
+            WakeFromHeadSleep();
+        }
     }
 
     /// <summary>
@@ -1447,7 +1476,14 @@ public class VectorContextDisplay : MonoBehaviour, IPointerEnterHandler, IPointe
             return;
         }
 
+        if (_isSleepingForHeadManipulation)
+        {
+            _wasOpenBeforeHeadSleep = true;
+            return;
+        }
+
         gameObject.SetActive(true);
+        SetVisualsActive(true);
         EnsureRaycaster();
         EnsureLockButtonsExist();
         EnsureOverlayRendering();
@@ -1469,6 +1505,7 @@ public class VectorContextDisplay : MonoBehaviour, IPointerEnterHandler, IPointe
     {
         if (_currentlyPinnedDisplay == this)
             _currentlyPinnedDisplay = null;
+        SetVisualsActive(false);
         gameObject.SetActive(false);
     }
 
