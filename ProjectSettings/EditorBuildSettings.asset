@@ -6,16 +6,16 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/_ImDat Assets/Scenes/Matt/Qual Workbench.unity
+    path: Assets/_ImDat Assets/Scenes/Workbenches/Matt/Qual Workbench.unity
     guid: 61b292e6abc54a242ba6a00a1f127571
   - enabled: 1
-    path: Assets/_ImDat Assets/Scenes/Anuj/DemoScene 1.unity
+    path: Assets/_ImDat Assets/Scenes/Workbenches/Anuj/DemoScene 1.unity
     guid: 35b3faa9be7224e4cab714d308bcc629
   - enabled: 1
-    path: Assets/_ImDat Assets/Scenes/Anuj/DemoScene 2.unity
+    path: Assets/_ImDat Assets/Scenes/Workbenches/Anuj/DemoScene 2.unity
     guid: 86a85764ea47442cd81f628d0533395e
   - enabled: 1
-    path: Assets/_ImDat Assets/Scenes/Anuj/DemoScene 3.unity
+    path: Assets/_ImDat Assets/Scenes/Workbenches/Anuj/DemoScene 3.unity
     guid: 8089e33c6329343ac91a03eb8c205e2d
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
