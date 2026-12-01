@@ -1,4 +1,4 @@
-#Immersive Data - ImDat!
+# Immersive Data - ImDat!
 
 A platform for exploring your data in Virtual Reality :O
 
@@ -13,7 +13,7 @@ Inquiries and collaborators please contact me at: matt.cabanag@unsw.edu.au
 
 ___
 
-#MIT License:
+# MIT License:
 Copyright 2023 - present, Matt Cabanag
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
